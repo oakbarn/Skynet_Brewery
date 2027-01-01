@@ -2887,5 +2887,7 @@
  "Tick the one board that ⚡ Load firmware is for: it opens on that board, its Board and its USB Port. One at a time.": "Cochez la seule carte visée par ⚡ Load firmware : il s'ouvre sur cette carte, son Board et son port USB. Une à la fois.",
  "Ticked when the board has this Brain's latest Skynet firmware. Skynet sets it from what the board says when it connects, or from the last load here. You can't change it.": "Coché quand la carte a le dernier firmware Skynet de ce Brain. Skynet le coche d'après ce que la carte dit en se connectant, ou d'après le dernier chargement ici. Vous ne pouvez pas le changer.",
   "Ticked: the Interview asks which items Skynet controls (the Skynet Control? ticks). Unticked: everything is set by hand.": "Cochée : l'Interview demande quels éléments Skynet contrôle (les cases Skynet Control?). Décochée : tout se règle à la main.",
-  "Not needed without Automation. Tick Automation on the Brewer Type page to set it up.": "Inutile sans Automation. Cochez Automation sur la page Brewer Type pour la configurer."
+  "Not needed without Automation. Tick Automation on the Brewer Type page to set it up.": "Inutile sans Automation. Cochez Automation sur la page Brewer Type pour la configurer.",
+  "The easiest first step into automation: one ESP32 and a few temperature probes that track temperatures and control nothing.": "Le premier pas le plus simple vers l'automatisation : un ESP32 et quelques sondes de température qui suivent les températures et ne contrôlent rien.",
+  "Opens the guide on oakbarnbrewery.com in your web browser": "Ouvre le guide sur oakbarnbrewery.com dans votre navigateur web"
 }

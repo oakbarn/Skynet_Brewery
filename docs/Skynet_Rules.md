@@ -2027,7 +2027,26 @@ answers and changes nothing until **✔ Finish**.
   only the Manual pumps, and 5.2 asks only "How long does your hose take to fill 1 gallon (4 liters)?" in seconds, blank allowed,
   instead of the Water Tab picks (OakBarn Brewery, 2027-01-01, his 5.2 picture: "With no automation what is needed if filling by hose
   is time"). It is saved as brewDefaults.hoseSpg, the seconds per gallon of Rule 16.15 with the hose opened and closed by hand; no
-  Water Tab is built without Automation.
+  Water Tab is built without Automation. **His rule for Automation unticked** (OakBarn Brewery, 2027-01-01, typos fixed: "anything
+  associated with a Skynet controlled item can be removed. If no Skynet control (manual) it can still be available. And a manifold can
+  be as simple as a Hose on a spigot to our 3 vessel 3 pump system"): everything Skynet would control is left out (Interfaces, Ports,
+  wired probes, motorized valves and their pages, Skynet pumps, the firmware pop-up after Save and Build all), and everything set by
+  hand stays (manual valves, hand-run pumps, hoses, burners, the Manifold step). Under the Automation paragraph a second one says an
+  Interface can start as a single ESP32 with a few OneWire temperature probes that control nothing, with the link to the guide
+  "Start automating with one ESP32 and temperature probes" on oakbarnbrewery.com.
+- **Do you have a Manifold now?** (5.4): his paragraph under Yes and No (OakBarn Brewery, 2027-01-01, grammar fixed): "A Manifold can be
+  very simple. It can be anything from a hose connected to the spigot of a Brew Pot on a stove to a large automated system with 3 (or
+  more) vessels, pumps and valves. Click Yes even if you only have a hose connected to a spigot."
+- **One Pot brewer** (One Pot plan or one Hot Side vessel; OakBarn Brewery, 2027-01-01, typos fixed: "Reword this for a one pot brewer
+  saying this is just in case they have a manual transfer Pump. If they have none, just Skip"; "with 1 Pot no automation a transfer pump
+  may be in the mix"; "They could add valves"): the only pump question is "Do you have a manual Transfer Pump? How many?" ("This is just
+  in case you have a pump that you switch on by hand to move wort or water. If you have none, just click Skip."), on Number of Pumps,
+  starting on 0; its pumps are Manual. The Manifold's pump count page, the Pre-Made reading page and the Fermentor Room Manifold page
+  ("1 pot this goes away") are left out; the valve pages say "just in case you have added valves besides the pot's spigot". The
+  Manifold pick (5.8, "the pot with just a single hose connected to a spigot needs to be there with the valve as the spigot") starts
+  with **Just a hose on the spigot** (no pump) or **Hose, Transfer Pump, hose** (a pump), ticked to start when no valves were added: the
+  pot's spigot is its valve, and the hose (or the pump with a hose each side, joined on the Build Tab) is built. Every choice on 5.8 has
+  a line under it saying what it is. Other brewers keep the pages as they were.
 - **Volume worked out** (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please"): the Volume Skynet works out from the
   Diameter and Height, and the safe volume above an element, show 2 decimals everywhere (Interview and Build Tab).
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
@@ -13486,6 +13505,8 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75 CHANGED (OakBarn Brewery, same test): Pot Heated is off the One Pot Plan page ("Yes"), the heat asked once on 4.2 with its Skynet Control? tick (unticked to start for a One Pot Brewer); a small fermentor's Temperature starts on No temperature probe ("Not Done, was asked about before"), a Manual Ice Bath is never Skynet Control; Number of Pumps starts on 0 ("Why not defaulted to zero?"); Airlock, Drain and Skynet Control? Tick Boxes in front of their words too.
 - 2027-01-01: Rule 16.19 CHANGED: a brewery the Setup Interview built gets the Brew Day step panel (Start Brew Day, Stop, New Brew Day, Step text, Next bar, Name of Brew, Step timer, Brew day timer) run by Brew_Day_Start/Stop/New; the Brew Day's Tab is the Hot Side vessels' Tab, never a hidden one.
 - 2027-01-01: Save and Build all with an All in One from a Template no longer stops with "Cannot access 'made' before initialization"; the Fermentors Alarm no longer takes the Brew Day Alarm's place on the Brew House; the Brew Day Alarms keep clear of hoses (Rule 16.19).
+- 2027-01-01: Rule 2.75: One Pot brewer: one Transfer Pump question, no Fermentor Room page, hose choices on 5.8; a line under each 5.8 choice.
+- 2027-01-01: Rule 2.75: his Automation rule (Skynet controlled items out, manual items stay), ESP32 paragraph + guide link, 5.4 paragraph.
 - 2027-01-01: Rule 2.75: without Automation only Manual pumps and a hose fill time on 5.2; Volume worked out shows 2 decimals.
 - 2027-01-01: Rule 2.75: Automation Tick Box on 3.1; unticked = no Skynet Control? ticks and no Interface step (second exception to no auto skip).
 - 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.

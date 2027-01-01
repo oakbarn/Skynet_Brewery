@@ -1523,7 +1523,7 @@ console.log('setup interview: size boxes and Click to proceed ok');
 // 5.1: the same look as 4.1, and the Default Pump (OakBarn Brewery, 2026-12-03, his 5.1 picture: "repeat the look though out all the dialogs"; "set the Default Pump in Default settings")
 { const m = await import('../public/setupinterview.js'), src = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   const q = m.SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
-  assert.equal(q.ask, 'How many pumps do you have (or are you building)?'); assert.equal(q.after, `From ${m.PUMPS_MIN} to ${m.PUMPS_MAX} maximum`); assert.ok(q.defPump && q.noWhy);
+  assert.equal(q.ask({ vesselCount: '3' }), 'How many pumps do you have (or are you building)?'); assert.equal(q.after, `From ${m.PUMPS_MIN} to ${m.PUMPS_MAX} maximum`); assert.ok(q.defPump({ vesselCount: '3' }) && q.noWhy);
   assert.match(src, /joined\.id === '_manifold' \? groupAsks\('Manifold', 'pumpTotal', 'p', 'pump'\)/, 'each pump once, grouped as the vessels');
   assert.match(src, /keepBd\(\{ pumpModel: k, pumpType: ty \}, 'the Default Pump'\)/, 'the Default Pump is Default settings\' Pump');
   assert.equal(m.pumpTypeOfModel(m.pumpModelsOf('sump')[0][1]), 'sump');
@@ -2401,7 +2401,7 @@ console.log('setup interview Other General Type tests passed');
   assert.equal(si.heatSkyOn({ ...off, automate: undefined }, 'vessel', 'element'), true);
   assert.equal(off.vesselSkynet, true, 'the answer is kept');
   // unticked: the Interface step is left out and no Interface is built (one exception to NO AUTO SKIP, kept in NO_AUTOMATE_SKIP)
-  assert.deepEqual(si.NO_AUTOMATE_SKIP, ['Interface']);
+  assert.deepEqual(si.NO_AUTOMATE_SKIP, ['Interface', 'mfMotor', 'mfMotorWiring']);
   assert.ok(!shownQuestions(off, ctx0(), SETUP_QUESTIONS).some(q => q.step === 'Interface'), 'no Interface interview');
   assert.ok(shownQuestions({ ...off, automate: true }, ctx0(), SETUP_QUESTIONS).some(q => q.id === 'automation'), 'Interface back when ticked');
   assert.deepEqual(si.ifacesOf(off), [], 'no Interface set up');
@@ -2412,6 +2412,10 @@ console.log('setup interview Other General Type tests passed');
   assert.match(app, /q\.sky && on != null && !automateOff\(a\)/);
   assert.match(si.AUTOMATE_WORDS, /^Tick Automation if you intend to automate your Brewery\./);
   assert.match(si.AUTOMATE_WORDS, /licensed professional\.$/);
+  assert.match(si.AUTOMATE_START, /^An Interface can be as simple as a single ESP32 with a few OneWire temperature probes\./);
+  assert.match(app, /h\('p', \{ class: 'setupAutoWords' \}, AUTOMATE_START, ' ', h\('a', \{ href: guideUrl\(AUTOMATE_GUIDE\)/);
+  assert.ok((await import('../public/brewguides.js')).allGuides().some(g => g.file === si.AUTOMATE_GUIDE), 'the guide is on the Brewing guides list');
+  assert.match(app, /if \(!automateOff\(a\)\) await firmwareAfterBuild\(\)/, 'no firmware pop-up without Automation');
 }
 console.log('automation on 3.1 ok');
 
@@ -2430,7 +2434,7 @@ console.log('automation on 3.1 ok');
   assert.equal(SETUP_QUESTIONS.find(q => q.id === 'hoseFill').start(ctx0({ defaults: { hoseSpg: 37.9 } }), { units: 'Metric' }), '40');
   assert.ok(SETUP_QUESTIONS.find(q => q.id === 'hoseFill').safety, 'the red Safety First box stays');
   assert.equal(SETUP_QUESTIONS.find(q => q.id === 'hoseFill').caveat, si.HOSE_CAVEAT); assert.match(si.HOSE_CAVEAT, /^You are responsible for watching the fill\. .*Experience is the best value\.$/);
-  assert.match(app, /q\.caveat \? |if \(q\.caveat\) body\.append\(h\('p', \{ class: 'setupCaveat'/);
+  assert.match(app, /q\.caveat \? |if \(q\.caveat\) body\.append\(h\('p', \{ class: 'setupHoseCaveat'/);
   assert.match(app, /waterPick\(automateOff\(a\) \? 'none' : a\.waterTabs\)/, 'no Water Tab built without Automation');
 }
 console.log('hose fill without Automation ok');
@@ -2443,3 +2447,63 @@ console.log('hose fill without Automation ok');
   assert.equal(si.pumpTypeOf({ p1Type: 'onoff' }, 1), 'onoff');
 }
 console.log('manual pumps without Automation ok');
+// "anything associated with a Skynet controlled item can be removed. If no Skynet control (manual) it can still be available" (2027-01-01):
+// no Motorized Valve pages and no motorized valves built; manual valves, hand pumps and the Manifold step stay
+{ const si = await import('../public/setupinterview.js');
+  const mf = { haveManifold: 'yes', mfValves: 'yes', mfManual: '2', mfMotor: '3', mfMotorWiring: 'reverse' };
+  const ids = x => shownQuestions(x, ctx0(), SETUP_QUESTIONS).map(q => q.id);
+  assert.ok(!ids({ ...mf, automate: false }).some(i => i === 'mfMotor' || i === 'mfMotorWiring'));
+  assert.ok(['haveManifold', 'mfValves', 'mfManual', 'pumpTotal'].every(i => ids({ ...mf, automate: false }).includes(i)), 'the manual items stay');
+  assert.ok(ids({ ...mf, automate: true }).includes('mfMotor'));
+  assert.equal(si.mfPlanOf({ ...mf, automate: false }).motor, 0); assert.equal(si.mfPlanOf({ ...mf, automate: false }).manual, 2);
+  assert.equal(si.mfPlanOf({ ...mf, automate: true }).motor, 3);
+  const mp = SETUP_QUESTIONS.find(q => q.id === 'mfPumps');
+  assert.ok(!mp.under({ automate: false }).some(t => /Skynet Control/.test(t)) && mp.under({ automate: true }).some(t => /Skynet Control/.test(t)));
+  assert.equal(SETUP_QUESTIONS.find(q => q.id === 'mfValves').whyNoAuto, 'Manual valves you turn by hand.');
+}
+{ const si = await import('../public/setupinterview.js');
+  assert.deepEqual(SETUP_QUESTIONS.find(q => q.id === 'haveManifold').belowTicks, [si.MANIFOLD_SIMPLE]);
+  assert.match(si.MANIFOLD_SIMPLE, /Click Yes even if you only have a hose connected to a spigot\.$/);
+}
+console.log('manual items only without Automation ok');
+// One Pot (OakBarn Brewery, 2027-01-01): the pump question is "Do you have a manual Transfer Pump? How many?" (none = Skip, it starts on 0),
+// asked on Number of Pumps, the only pump question (the Manifold's pumps page and the Pre-Made reading page are left out); manual pumps only;
+// the valve pages say "just in case"
+{ const si = await import('../public/setupinterview.js'); const q = SETUP_QUESTIONS.find(x => x.id === 'pumpTotal');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(q.ask({ potKind: 'one' }), 'Do you have a manual Transfer Pump? How many?');
+  assert.equal(q.ask({ vesselCount: '1' }), 'Do you have a manual Transfer Pump? How many?');
+  assert.equal(q.ask({ vesselCount: '3' }), 'How many pumps do you have (or are you building)?');
+  assert.match(q.whyOnePot, /If you have none, just click Skip\.$/); assert.equal(q.start(ctx0()), '0', 'starts on 0, so Skip keeps 0');
+  assert.match(app, /if \(q\.whyOnePot && onePotBrewer\(a\)\) body\.append/);
+  const one = { potKind: 'one', vesselCount: '1', pumpTotal: '1', haveManifold: 'yes', mfValves: 'yes' };
+  const ids = shownQuestions(one, ctx0(), SETUP_QUESTIONS).map(x => x.id);
+  assert.ok(ids.includes('pumpTotal') && !ids.includes('mfPumps') && !ids.includes('premadeIntro') && ids.includes('mfValves') && ids.includes('mfManual'));
+  assert.equal(si.mfPlanOf(one).pumps, 1, 'the Transfer Pump is the Manifold\'s');
+  assert.equal(si.pumpTypeOf({ ...one, automate: true, p1Type: 'onoff' }, 1), 'manual', 'a manual Transfer Pump');
+  assert.match(SETUP_QUESTIONS.find(x => x.id === 'mfValves').whyOnePot, /^This is just in case you have added valves besides the pot's spigot\./);
+  assert.ok(SETUP_QUESTIONS.find(x => x.id === 'mfPumps').under({ automate: true }).some(t => /Electricity can kill/.test(t)));
+}
+console.log('5.5 one pot ok');
+// 5.7 Fermentor Room Manifold: not for a One Pot brewer ("1 pot this goes away", 2027-01-01); a plain hose to the fermentor
+{ const si = await import('../public/setupinterview.js');
+  const one = { potKind: 'one', vesselCount: '1', pumpTotal: '0', haveManifold: 'yes', mfPumps: '0', mfValves: 'no', mfPick: 'skynetFerm', fermManifold: 'no' };
+  assert.ok(!shownQuestions(one, ctx0(), SETUP_QUESTIONS).some(q => q.id === 'fermManifold'));
+  const p = si.mfPlanOf(one); assert.equal(p.onePot, true); assert.equal(p.fermQd, false); assert.equal(p.fermRoom, false);
+  assert.match(fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), /hose: true, \.\.\.\(plan\.onePot \? \{\} : \{ qd: true \}\)/);
+}
+console.log('5.7 one pot ok');
+// 5.8 (OakBarn Brewery, 2027-01-01, his 5.8 picture): One Pot gets "Just a hose on the spigot" (no pump) or "Hose, Transfer Pump, hose"
+// first, ticked to start when no valves were added; a line under every choice; the build draws the hose(s) from the spigot
+{ const si = await import('../public/setupinterview.js'); const q = SETUP_QUESTIONS.find(x => x.id === 'mfPick');
+  const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const one = { potKind: 'one', vesselCount: '1', pumpTotal: '0', haveManifold: 'yes', mfValves: 'no' };
+  assert.equal(choicesOf(q, ctx0(), one)[0][0], 'hose'); assert.equal(choicesOf(q, ctx0(), { ...one, pumpTotal: '1' })[0][0], 'hosePump');
+  assert.ok(!choicesOf(q, ctx0(), { vesselCount: '3', pumpTotal: '2', haveManifold: 'yes' }).some(([k]) => k.startsWith('hose')), 'One Pot only');
+  assert.ok(choicesOf(q, ctx0(), { vesselCount: '3', pumpTotal: '2', haveManifold: 'yes' }).every(c => c[2]), 'a line under every choice');
+  assert.equal(q.start(ctx0(), one), 'hose'); assert.equal(q.start(ctx0(), { ...one, pumpTotal: '1' }), 'hosePump');
+  assert.equal(q.start(ctx0(), { ...one, mfValves: 'yes', mfManual: '2' }), '', 'valves added: nothing ticked to start');
+  assert.ok(!shownQuestions({ ...one, haveManifold: 'no', mfPlanNow: 'no' }, ctx0(), SETUP_QUESTIONS).some(x => x.id === 'mfPick'), 'no Manifold: left out');
+  assert.match(app, /if \(\['hose', 'hosePump'\]\.includes\(a\.mfPick\) && vMade\.length\)/);
+}
+console.log('5.8 hose choices ok');
