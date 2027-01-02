@@ -719,6 +719,7 @@ function needRole(p, m) {
   if (p.startsWith('/ui/firmware')) return 'admin';      // Load firmware (Rule 6.34): writes a board's program
   if (p.startsWith('/ui/fwswitch')) return 'admin';      // Switch every board to the Skynet firmware (Rule 6.52): backs up and writes boards' programs
   if (p === '/ui/boardtalk') return 'admin';      // Board Talk (Rule 6.27): sending lines to a board is for admins
+  if (p === '/ui/boardwifi') return 'admin';      // 📶 Set its WiFi: an admin sends a board its WiFi name and password
   if (/^\/ui\/equipment\/[a-z0-9-]+\/lock$/.test(p)) return 'operator';      // brewers lock and unlock the Equipment Profile
   if (p === '/ui/tab/lock') return 'operator';      // brewers lock and unlock the equipment on a Tab (Rule 2.62)
   if (p === '/ui/openlink') return 'viewer';
@@ -2059,6 +2060,10 @@ async function route(req, res) {
   }
   // Board Talk (Rule 6.27): the lines to and from a board, sending one, and Pause communications
   if (p === '/ui/boardtalk' && m === 'GET') { try { return ok(res, hw.talkSince(String(url.searchParams.get('name') ?? ''), Number(url.searchParams.get('after')) || 0)); } catch (e) { return fail(res, 400, e.message); } }
+  if (p === '/ui/boardwifi' && m === 'POST') {
+    const body = await jsonBody(req);
+    try { return ok(res, await hw.setWifi(String(body.name ?? ''), body.ssid, String(body.password ?? ''), body.fixed)); } catch (e) { return fail(res, 400, e.message); }
+  }
   if (p === '/ui/boardtalk' && m === 'POST') {
     const body = await jsonBody(req);
     try {

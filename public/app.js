@@ -24031,6 +24031,7 @@ const IFACE_TIP = {
   // "Make the Lost Comm and you are the Saftey with a blank line to seperate from Above and Bold and add a Red Safety Tringe before the Caveat"
   lostYou: '⚠ You are the Safety. Lost Comm is a backup, not your safety: you are responsible for watching your brewery while it runs. You are the primary safety.',
   logging: 'Normally Off. Turn it On only to find a problem: every line to and from this board is written, with plain words, to a file a day in the data folder (logs/boards). Use it when you know what the log means. Turn it Off after.\n\nSkynet gives no help with communication problems: the log is only a way for you, or someone helping you, to find the problem.',
+  wifi: 'Sends this board the name and password of your WiFi over its USB cable, and shows the address it gets. Then Skynet can switch this Interface to WiFi with that address. The board must be plugged in and connected, with the Skynet firmware.',
   netPort: 'The network port the board listens on. It must be the same as the program on the board: Skynet\'s own programs use 4100.',
 };
 const ifaceHasLink = o => o.connection === 'simulator' || (o.connection === 'serial' ? !!String(o.port ?? '').trim() : !!String(o.host ?? '').trim());
@@ -24038,6 +24039,8 @@ const boardFields = o => [['_bsh', 'Board settings', 'head'], ['enabled', 'On', 
   // only once there is a Connection to test: a USB Port picked, or a Network address typed (OakBarn Brewery, 2026-11-30, his Add Interface
   // picture: "Only show if there is a Connection")
   ['_test', '🔌 Test Communication', 'go', () => testComm(o._saved), false, false, { tip: IFACE_TIP.test, showIf: ifaceHasLink }],
+  // 📶 Set its WiFi (2027-01-02: Fritz's ESP32 was loaded with no WiFi, and nothing on screen said how to add it): a saved Interface on USB
+  ['_wifi', '📶 Set its WiFi', 'go', ev => setWifiPopup(o._saved, ev), false, false, { tip: IFACE_TIP.wifi, showIf: x => !!o._saved && x.connection === 'serial' && canSetWifi(x.board) }],
   ['answerSec', 'Answer wait (seconds)', 'num', null, false, false, { tip: IFACE_TIP.answer, def: BOARD_DEFAULTS.answerSec }],
   ['lostLinkSec', 'Lost Comm (s)', 'num', null, false, false, { tip: IFACE_TIP.lost + '\n\n' + IFACE_TIP.lostYou }],      // must be filled in (OakBarn Brewery, 2026-11-14)
   ['logging', 'Diagnostic logging', 'bool', null, false, false, { tip: IFACE_TIP.logging }],
@@ -24141,6 +24144,51 @@ async function testComm(name) {
     h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', onclick: () => d.close() }, '✖ Close')));
   d.addEventListener('close', () => { clearInterval(timer); clearTimeout(wait); d.remove(); });
   document.body.append(d); d.showModal(); pull(); timer = setInterval(pull, 1000);
+}
+// boards whose Skynet firmware joins a WiFi from a WIFI line: built-in WiFi (ESP32, ESP8266, Feather M0 WiFi) or a WiFi shield (Mega, Grand Central)
+// the Connection a board on WiFi gets: a WiFi shield (Mega, Grand Central) or WiFi built in
+const wifiLinkOf = b => connChoices(b).some(([c]) => c === 'wifishield') ? 'wifishield' : 'esp32';
+const canSetWifi = b => !!BOARD_INFO[b]?.skynetFw && (BOARD_INFO[b].family === 'wifi' || wifiLinkOf(b) === 'wifishield');
+// the words for putting a board on WiFi later (the Load firmware Done page, 2027-01-02); hello: the board's name (ESP32-6400 ...)
+function wifiLaterWords(board, hello) {
+  const tail = String(hello ?? '').split(' ')[0].slice(-4);
+  return 'To put it on WiFi later: on the Devices page, ⚙ Change its Interface and press 📶 Set its WiFi.'
+    + (BOARD_INFO[board]?.family === 'wifi' ? ` Or, with a phone, join the WiFi named ${tail ? `Skynet-Setup-${tail}` : 'Skynet-Setup-…'} (no password; it is there while no WiFi is set), pick your WiFi on the page that opens (or go to 192.168.4.1) and press Save.` : '');
+}
+// 📶 Set its WiFi: name, password, fixed address (optional); the board answers with its address; then the Interface can switch to WiFi
+function setWifiPopup(name, ev) {
+  const form = ev?.target?.closest?.('#dlgBody') || $('#dlgBody');
+  const ssid = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false' });
+  const pass = h('input', { type: 'password', autocomplete: 'new-password' });
+  const fixed = h('input', { type: 'text', placeholder: 'blank = the router picks', spellcheck: 'false' });
+  const result = h('div', { class: 'tcResult' }), after = h('div', { class: 'bar' });
+  const send = guard(async () => {
+    result.className = 'tcResult'; result.textContent = 'Sending it to the board; joining can take up to 30 seconds…'; after.replaceChildren(); go.disabled = true;
+    try {
+      const r = await api('POST', '/ui/boardwifi', { name, ssid: ssid.value, password: pass.value, fixed: fixed.value });
+      if (!r.ok) { result.className = 'tcResult bad'; result.textContent = `✖ It did not join the WiFi: ${r.why}. Check the name and password (the board only sees 2.4 GHz WiFi), then try again.`; return; }
+      result.className = 'tcResult ok'; result.textContent = `✔ It joined the WiFi. Its address: ${r.ip || '(not given)'}.`;
+      if (r.ip) after.replaceChildren(h('button', { type: 'button', class: 'primary', onclick: () => { useWifi(form, r.ip, wifiLinkOf(boardOf(S.config.devices.find(x => x.name === name)))); d.close(); } }, `Switch ${name} to WiFi at ${r.ip}`),
+        h('span', { class: 'muted' }, ' Then press Save. You can unplug the USB cable after that.'));
+    } catch (e) { result.className = 'tcResult bad'; result.textContent = `✖ ${e.message}`; } finally { go.disabled = false; }
+  });
+  const go = h('button', { type: 'button', class: 'primary', onclick: send }, '📶 Send to the board');
+  const row = (l, el) => h('label', { class: 'fwRow' }, h('span', {}, l), el);
+  const d = h('dialog', { class: 'testComm miniDlg' },
+    h('h3', {}, `📶 Set its WiFi: ${name}`),
+    h('p', { class: 'muted' }, 'Sent over the USB cable. Board Talk and the Log show the password as ••••.'),
+    row('WiFi name', ssid), row('Password', pass), row('Fixed address (optional)', fixed),
+    h('div', { class: 'bar' }, go), result, after,
+    h('div', { class: 'bar' }, h('span', { class: 'spacer' }), h('button', { type: 'button', onclick: () => d.close() }, '✖ Close')));
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal(); ssid.focus();
+}
+// the ⚙ Change box: Connection WiFi and the board's address, as if typed (Save keeps them)
+function useWifi(form, ip, link = 'esp32') {
+  const sel = form?.querySelector('select[data-k="connection"]');
+  if (!sel || ![...sel.options].some(x => x.value === link)) { toast(`Set Connection to WiFi and Network address to ${ip}, then Save`); return; }
+  sel.value = link; sel.dispatchEvent(new Event('change', { bubbles: true }));
+  setTimeout(() => { const host = form.querySelector('[data-k="host"]'); if (host) { host.value = ip; host.dispatchEvent(new Event('input', { bubbles: true })); } toast(`Connection WiFi, address ${ip}: press Save`); }, 50);
 }
 // the board's analog full scale and Port names for Board Talk's plain words (a 3.3 V board reads 0-1023 as 0-3.3 V; an ESP32 says GPIO 13)
 const talkOpts = name => { const b = BOARD_INFO[boardOf(S.config.devices.find(d => d.name === name))] || {}; return { volts: b.volts, label: b.label }; };
@@ -24595,6 +24643,8 @@ async function watchFwLoad(w, win) {
     ...(r.noAnswer ? [h('p', { class: 'bad fwNoAnswer' }, `⚠ The Skynet firmware ${r.version} is written and checked, but the board has not answered yet. Let go of the BOOT button, then press the EN (or RST) button on the board once, or unplug its USB cable and plug it back in: it starts with the Skynet firmware.${w.ssid ? ' Its WiFi was not set: load it again with the WiFi name to join WiFi.' : ''}`)]
       : [h('p', { class: 'good' }, `✔ Done. ${name} runs the Skynet firmware ${r.version}.`)]),
     ...(r.noAnswer ? [] : [h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : /^ETHIP FAIL/.test(r.eth) ? `Ethernet: ${r.eth.replace(/^ETHIP FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.')]),
+    // (b) no network after the load: how to add WiFi later (2027-01-02)
+    ...(!r.noAnswer && !r.net && canSetWifi(w.board) && !w.shield ? [h('p', { class: 'fwWifiLater' }, wifiLaterWords(w.board, r.hello))] : []),
     ...(untested ? [h('p', { class: 'bad' }, '⚠ ' + untested)] : []),
     ...fwDoneChoices(w, r, via, name, win, closeIt, watching));
 }
