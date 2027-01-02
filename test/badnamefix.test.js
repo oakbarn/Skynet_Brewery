@@ -1,7 +1,7 @@
 // A bad name opens the field to change it, in one click (OakBarn Brewery, 2027-01-02, his picture of the red message 'The item name
 // "1_Vessel" can't start with a number ...' on Save layout: "bring up the field where I can change it (one click rule)" and "that
-// should have been mandatory in the Build Vessels dialogs"). Three things: Save layout opens the Name Change pop-up on a bad new name
-// (with the fix as its Suggested Name), a vessel's Label must start with a letter before Next, and Skynet never makes 1_Vessel itself.
+// should have been mandatory in the Build Vessels dialogs"). Save layout opens the Name Change pop-up on a bad new name (with the fix as its
+// Suggested Name), a vessel's Label may start with a number, and Skynet never makes 1_Vessel from it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,11 +43,12 @@ const sl = app.slice(app.indexOf('const saveLayout = guard('), app.indexOf("$('#
 assert.ok(sl.indexOf('await fixBadNames(onB)') > 0 && sl.indexOf('await fixBadNames(onB)') < sl.indexOf("api('PUT', '/ui/layout'"), 'Save layout opens the pop-up before it saves');
 assert.ok(app.includes("h('p', { class: 'nameErr', role: 'alert' }, why)"), 'the pop-up opens showing what is wrong');
 
-// the Build a Vessel / Setup Interview Label: must start with a letter before Next
+// the Build a Vessel / Setup Interview Label may start with a number (OakBarn Brewery, 2027-01-02: "ok merge all ready" to allowing
+// "2nd Kettle"): only a blank Label is refused; the Name Skynet makes from it is always a good one
 const q = { lbl: 'v1Label' };
-assert.match(answerError(q, '', { v1Label: '1' }) || '', /must start with a letter.*Vessel 1/);
-assert.match(answerError(q, '', { v1Label: '2 Mash' }) || '', /Mash 2/);
-for (const ok of ['HLT', 'Über Kettle', 'Mash Tun 2']) assert.equal(answerError(q, '', { v1Label: ok }), null, ok);
+for (const ok of ['1', '2nd Kettle', 'HLT', 'Über Kettle']) assert.equal(answerError(q, '', { v1Label: ok }), null, ok);
+assert.match(answerError(q, '', { v1Label: '' }) || '', /Type a Label/);
+for (const l of ['1', '2nd Kettle', '#3']) { const n = startFix(l.replace(/\s+/g, '~').replace(/[^\w~]/g, '') + '_Vessel'); assert.equal(elementNameError(n, 'item'), '', `${l} -> ${n}`); }
 // and Skynet itself never makes 1_Vessel from a Label
 assert.ok(fnText('potBuild').includes("const base = startFix(plainLetters(String(w.label).trim())"), 'a vessel name from its Label goes through startFix');
 console.log('badnamefix: ok');
