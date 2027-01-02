@@ -43,6 +43,10 @@ running on a real board, the load stops before anything is written: stop the Pro
 
 1. Plug the board into a USB port on the Brain's computer (the one Skynet runs on). Use a USB cable that carries data: some cables
    only charge.
+   **An ESP32 that came already plugged into a screw shield: check it first.** Before you plug in the USB, check that the pin
+   names printed on the ESP32 match the names on the shield beside them. Some come plugged in backwards (turned end for end). Then
+   every screw name is wrong, and a pin can seem to be On all the time while the firmware looks broken. Turn the ESP32 around so the
+   names match. Also, **CMD**, next to **5V** on many shields, is easy to misread as **GND**: connect nothing to it.
 2. Open **☰ Menu > Interfaces** and press **⚡ Load firmware…**.
 3. Pick the **Board** and the **USB Port** it is on. Not in the list? Pick **🔄 Look again**.
    **Still no USB Port?** Windows may be missing the driver for the board's USB chip. In Windows Device Manager, a line with a
