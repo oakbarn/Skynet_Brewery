@@ -1,4 +1,5 @@
 {
+ "Change the name to Save": "Changez le nom pour enregistrer",
  "An All in One with Skynet": "Un All in One avec Skynet",
  "An easier way to say it, or another one to try": "Une façon plus facile de le dire, ou une autre à essayer",
  "Skynet added a number to make this Voice Command Unique. Tick the suggested one, or change the words.": "Skynet a ajouté un numéro pour que cette commande vocale soit unique. Cochez celle suggérée, ou changez les mots.",
@@ -2901,5 +2902,8 @@
  "Siri Shortcuts": "Siri Shortcuts (raccourcis Siri)",
  "Download a list of every Interface and Port in use, with each one's Name and Label, as a CSV file.": "Télécharger la liste de chaque interface et port utilisé, avec son nom et son Label, en fichier CSV.",
  "Download every Interface and Port in use as a CSV file, as this table shows them now.": "Télécharger chaque interface et port utilisé en fichier CSV, tels que ce tableau les montre maintenant.",
- "Sends this board the name and password of your WiFi over its USB cable, and shows the address it gets. Then Skynet can switch this Interface to WiFi with that address. The board must be plugged in and connected, with the Skynet firmware.": "Envoie à cette carte le nom et le mot de passe de votre WiFi par son câble USB, et montre l'adresse qu'elle reçoit. Skynet peut ensuite passer cette Interface en WiFi avec cette adresse. La carte doit être branchée et connectée, avec le firmware Skynet."
+ "Sends this board the name and password of your WiFi over its USB cable, and shows the address it gets. Then Skynet can switch this Interface to WiFi with that address. The board must be plugged in and connected, with the Skynet firmware.": "Envoie à cette carte le nom et le mot de passe de votre WiFi par son câble USB, et montre l'adresse qu'elle reçoit. Skynet peut ensuite passer cette Interface en WiFi avec cette adresse. La carte doit être branchée et connectée, avec le firmware Skynet.",
+ "Blank = the board's own: 5 on a Mega, 3.3 on an ESP32.": "Vide = celle de la carte : 5 sur un Mega, 3.3 sur un ESP32.",
+ "Blank: 10 V down to the board's volts, 2 on a 5 V board, 3.03 on a 3.3 V board.": "Vide : de 10 V à la tension de la carte, 2 sur une carte 5 V, 3.03 sur une carte 3,3 V.",
+ "Ohm; blank: 250 on a 5 V board, 165 on a 3.3 V board.": "Ohm ; vide : 250 sur une carte 5 V, 165 sur une carte 3,3 V."
 }

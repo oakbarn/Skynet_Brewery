@@ -62,7 +62,7 @@ import { placeKey, guessAll, walkOrder, placeWords as vwWords } from './valvewal
 import { AUTOMATION_PICKS, BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, PLAN_LINK_WORDS, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps, FERM_FITS, FERM_FIT_TIPS, FERM_FIT_TOP, FERM_BIG_SIZES, FERM_PRESSURE_TIP, FERM_BIG_TIP, FERM_AT_TIP, fermAtChoices, fermFitsClean, fermFitsOf, fermFitsProblems, fermFitsDraw, FERM_IP_POS, partOk, FERM_OTHER_PLACES, FERM_OTHER_TIP, fermKindOf, FERM_OLD_SMALL, FERM_TUB_SHAPES, FERM_TUB_TIP, FERM_VALVES, FERM_DRAIN_POS, FERM_NO_AIRLOCK, fermIsSmall, fermSmallOf, fermSmallClean, fermSmallPic, FERM_AIRLOCK_TIP, FERM_DRAIN_TICK_TIP, FERM_VALVE_TIP, FERM_POS_TIP, FERM_NO_PROBE, ONE_VESSEL_SUG, AUTOMATE_WORDS, AUTOMATE_START, AUTOMATE_GUIDE, AUTOMATE_TIP, automateOff, automationOf, manualPumpOf, onePotBrewer, NO_AUTOMATE_SKIP, NO_AUTOMATE_STEP_TIP, spigotClash, spigotClashWords, spigotClashFix, SPIGOT_CLASH_YES, SPIGOT_CLASH_NO } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
-import { elementNameError, fileNameError, typedNameError } from './names.js';
+import { elementNameError, fileNameError, typedNameError, startFix } from './names.js';
 import { isImmersion, takesChiller, spotIn, unbundle } from './chillmove.js';
 import { groupTypeOf, groupWord, piecesKind } from './groups.js';      // Bundle or Chimera by what is in it (Rule 1.12a)      // move an Immersion Chiller by hand (Rule 5.42)
 import { PASTE_WHAT, pastePieces, pastePlan, applyRenames, numberChanges } from './eqpaste.js';      // Paste a profile onto a Tab (Rule 19.6 #2)
@@ -15385,7 +15385,7 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
   const keep = { graphics: clone(draft.graphics), elements: clone(draft.elements), workspaces: clone(draft.workspaces) }, keepWs = wsName;
   try {
     const taken = [...draft.graphics.map(x => x.name), ...draft.elements.map(e => e.name)].filter(Boolean).map(x => String(x).toLowerCase());
-    const base = plainLetters(String(w.label).trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') + '_Vessel';
+    const base = startFix(plainLetters(String(w.label).trim()).replace(/\s+/g, '~').replace(/[^\w~]/g, '') + '_Vessel');      // a Label of 1 gives Vessel_1, never 1_Vessel
     let name = base; for (let n = 2; taken.includes(name.toLowerCase()); n++) name = `${base}_${n}`;
     addTemplateToTab('vessel', t, w.workspace, name);
     const g = sel?.kind === 'gfx' && draft.graphics.find(x => x.id === sel.id);
@@ -17284,6 +17284,7 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   seatIgniters(draft);           // each Burner's Igniter on its jet (Rule 2.75)
   renumberLayers(draft);         // every Tab's Layer Order runs 1, 2, 3 ... with no gaps, new items on top (Rule 1.29)
   const bTab = buildWs()?.name;
+  if (!(await fixBadNames(onB))) { vwRelock?.(); return toast('Not saved yet: the name still needs changing', true); }
   // renamed items are found on the Brain by their hidden keys (lib/keys.js); a swapped valve's old name goes along (layoutSwaps)
   let r; try { r = await api('PUT', '/ui/layout', { workspaces: draft.workspaces.filter(w => !w.build), elements: draft.elements.filter(x => !onB.has(x)), graphics: draft.graphics.filter(x => !onB.has(x)), buildDraft: snap, updateVersion: $('#updateVersion').checked, ...layoutSwaps() }); } finally { vwRelock?.(); }
   const procNote = await writeProcCopies();       // the Processes copied with a copied Tab (Rule 4.8)
@@ -17295,6 +17296,30 @@ const saveLayout = guard(async ({ leave = false } = {}) => {
   if (keepOpen) { buildJustSaved = true; setEditing(true); const b = buildWs(); if (b) { wsName = b.name; $('#editHint').textContent = BUILD_HINT; renderTabs(); renderWs(); } else if (bTab) wsName = bTab; }
   else { setEditing(false); if (!snap) afterInterviewBuild(); }      // the Setup Interview's Water Tab and Brew Processes, once its Build is done and saved (Rule 16.15)
 });
+// A new or newly spelled name the Brain would refuse on Save (server.js PUT /ui/layout: the same rules, public/names.js) opens the
+// Name Change pop-up at once, with what is wrong and the fix as its Suggested Name (OakBarn Brewery, 2027-01-02: "bring up the field
+// where I can change it (one click rule)"; before, only a red message said what was wrong). Its Tab is shown and the item picked, so
+// you can see which one it is. Each bad name is asked in turn; Cancel stops the Save (false).
+async function fixBadNames(onB) {
+  const hadEl = new Set(S.config.elements.map(e => String(e.name).toLowerCase())), hadG = new Set(S.config.graphics.map(g => g?.name));
+  const badOf = x => draft.elements.includes(x) ? (!x.instanceOf && !hadEl.has(String(x.name).toLowerCase()) && elementNameError(x.name))
+    : (x?.name && !x.of && !hadG.has(x.name) && elementNameError(x.name, 'item'));
+  const taken = x => n => [...draft.elements, ...draft.graphics].some(o => o !== x && o?.name && String(o.name).toLowerCase() === n.toLowerCase());
+  for (const x of [...draft.elements, ...draft.graphics]) {
+    if (!x || onB.has(x)) continue;
+    const bad = badOf(x); if (!bad) continue;
+    const used = taken(x), isEl = draft.elements.includes(x);
+    let sug = startFix(x.name); for (let i = 2, b = sug; used(sug); i++) sug = `${b}_${i}`;
+    if (x.workspace && draft.workspaces.some(w => w.name === x.workspace)) wsName = x.workspace;
+    sel = isEl ? { kind: 'el', id: x.name } : { kind: 'gfx', id: x.id }; renderTabs(); renderWs();
+    const to = await nameChange(x.name, { title: 'Change the name to Save', why: bad, suggest: sug,
+      check: n => elementNameError(n, isEl ? (isDevice(x) ? 'Device' : 'Widget') : 'item') || (used(n) ? `The name ${n} is already used. Names must be unique.` : null) });
+    if (to === null) return false;
+    x.name = to; if (isEl) sel = { kind: 'el', id: to };
+  }
+  renderWs();
+  return true;
+}
 // the Update Version switch is remembered on this browser
 try { $('#updateVersion').checked = localStorage.getItem('bp.updateVersion') === '1'; } catch { }
 $('#updateVersion').onchange = e => { try { localStorage.setItem('bp.updateVersion', e.target.checked ? '1' : '0'); } catch { } };
@@ -17637,8 +17662,8 @@ const SENSOR_FIELDS = {
   pt1000: [['device', 'Device', 'dev'], ['channel', 'MAX31865 chip-select (CS) pin (Mega: D14-D17, D22-D39, D41-D43, D47-D49, D53)', 'pin', 'rtdcs'], ['wires', 'Probe wires', 'sel', ['2', '3', '4']], ['rref', 'Board reference resistor (ohm)', 'num', null, false, false, { def: 4300 }]],
   thermocouple: [['device', 'Device', 'dev'], ['channel', 'MAX31855 / MAX31856 board chip-select (CS) pin', 'pin', 'digital'], ['tcType', 'Thermocouple type (MAX31855 boards are K only)', 'sel', ['K', 'J', 'T', 'N', 'E', 'R', 'S', 'B']]],
   ntc: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['r0', 'Thermistor ohm at 25 °C', 'num'], ['beta', 'Beta value (data sheet, often 3950)', 'num'], ['series', 'Series resistor (ohm)', 'num'], ['wiring', 'Wiring', 'sel', ['toGround', 'toVcc']], ['shA', 'Steinhart-Hart A (blank = use Beta)', 'num'], ['shB', 'Steinhart-Hart B', 'num'], ['shC', 'Steinhart-Hart C', 'num']],
-  lm35: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (5 for a Mega, 3.3 for an ESP32)', 'num', null, false, false, { def: 5 }]],
-  tmp36: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (5 for a Mega, 3.3 for an ESP32)', 'num', null, false, false, { def: 5 }]],
+  lm35: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (blank = the board\'s own: 5 on a Mega, 3.3 on an ESP32)', 'num']],
+  tmp36: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (blank = the board\'s own: 5 on a Mega, 3.3 on an ESP32)', 'num']],
 };
 const SIGNAL_FIELDS = {
   raw: [['scale', 'Scale (multiplies the raw 0-1023 reading)', 'num'], ['offset', 'Offset', 'num']],
@@ -19305,7 +19330,7 @@ function fieldsOf(item) {
     const sig = item.signal || 'raw';
     return [['inline', 'Inline in a pipe, e.g. a flow sensor (gets IN and OUT IPs)', 'bool'], ['device', 'Device', 'dev'], ['adc', 'Read by', 'sel', ['board', 'ads1115'], true], item.adc === 'ads1115' ? ['channel', 'ADS1115 channel (0-3)', 'num'] : ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['signal', 'Sensor signal', 'sel', ['raw', '0-5V', '0.5-4.5V', '1-5V', '0-10V', '4-20mA', '0-20mA', 'twoPoint'], true],
       ...SIGNAL_FIELDS[sig] ?? SIGNAL_FIELDS.range,
-      ...(sig === '0-10V' ? [['divider', 'Input divider (10 V -> 5 V = 2)', 'num']] : []), ...(sig.endsWith('mA') ? [['shunt', 'Resistor across the input (ohm, usually 250)', 'num']] : []),
+      ...(sig === '0-10V' ? [['divider', 'Input divider (blank: 10 V down to the board\'s volts, 2 on a 5 V board, 3.03 on a 3.3 V board)', 'num']] : []), ...(sig.endsWith('mA') ? [['shunt', 'Resistor across the input (ohm; blank: 250 on a 5 V board, 165 on a 3.3 V board)', 'num']] : []),
       ['calibrations', 'Calibrations (used instead of the settings above, from the raw reading)', 'calchain', null, false, false, { tip: CAL_TIP }], SMOOTH_FIELD, ['prefix', 'Prefix', 'text'],
       ['units', 'Units', 'gpick', 'units', true, false, { tip: QTY_UNITS_TIP }],
       ...(qtyFamily(item.units) === 'press' ? [['metricPressure', 'Metric pressure in', 'sel', METRIC_PRESSURE, false, false, { tip: METRIC_PRESSURE_TIP }]] : []),
@@ -20828,10 +20853,10 @@ function nameCheck(n, obj) {
 // new name back (null on Cancel). check(name) returns what is wrong with it, or null. Spaces become _ unless spaces: true.
 // Every Name Change box has 💾 Update to Suggested (OakBarn Brewery, 2026-11-09, Rule 3.16): it shows the Suggested Name and saves it in
 // one click. suggest: the Suggested Name now (a Device's or Widget's), or none (a Process or Schema has none: the button is greyed).
-function nameChange(current, { title = 'Name Change', check, spaces = false, suggest = '' } = {}) {
+function nameChange(current, { title = 'Name Change', check, spaces = false, suggest = '', why = '' } = {}) {
   return new Promise(res => {
     const box = h('input', { type: 'text', value: current, autocomplete: 'off', spellcheck: 'false', 'aria-label': 'New name' });
-    const err = h('p', { class: 'nameErr', role: 'alert' });
+    const err = h('p', { class: 'nameErr', role: 'alert' }, why);      // why: what is wrong with the name now (Save layout's bad name)
     let out = null;
     const save = () => {
       const n = spaces ? box.value.trim() : noSpaces(box.value);

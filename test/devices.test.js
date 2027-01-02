@@ -205,3 +205,42 @@ console.log('devices test: all passed');
   assert.match(wifiFwOld('WIFIFW -Err- B 19.6.1'), /does not match/);
   console.log('WiFi chip firmware caution ok');
 }
+
+// 3.3 V boards (OakBarn Brewery, 2027-01-02, first ESP32): 0-1023 is 0 V to the board's own volts. Blank boxes read as before on every board.
+{
+  const GC = 3.3, raw = v => v / GC * 1023;          // a pin voltage on a Grand Central -> its reading
+  // a Mega reads exactly as before, with and without the board's volts passed
+  for (const [el, r] of [[{ signal: '4-20mA', rangeLow: 0, rangeHigh: 100 }, 613.8], [{ signal: '0.5-4.5V', rangeLow: 0, rangeHigh: 30 }, 511.5], [{ signal: '0-10V', rangeLow: 0, rangeHigh: 200 }, 511.5], [{ signal: '0-5V', divider: 3 }, 700], [{ signal: '4-20mA', shunt: 200 }, 700], [{ signal: '1-5V' }, 300]]) {
+    assert.deepEqual(analogFrom(el, r, 5), analogFrom(el, r), 'Mega unchanged: ' + el.signal);
+  }
+  near(analogFrom({ signal: '4-20mA', rangeLow: 0, rangeHigh: 100 }, 1023 * 12 / 20, 5).value, 50, 0.01, 'Mega 12 mA = 50 % as before');
+  // Grand Central, blank boxes: a 5 V sensor through a 5 V -> 3.3 V divider, as before
+  near(analogFrom({ signal: '0-5V', rangeLow: 0, rangeHigh: 100 }, raw(1.65), GC).value, 50, 0.01, 'GC 0-5 V: 2.5 V sensor = 1.65 V pin = 50 %');
+  near(analogFrom({ signal: '0.5-4.5V', rangeLow: 0, rangeHigh: 30 }, raw(1.65), GC).value, 15, 0.01, 'GC 0.5-4.5 V: 2.5 V = 15 psi');
+  near(analogFrom({ signal: '0-10V', rangeLow: 0, rangeHigh: 200 }, raw(1.65), GC).value, 100, 0.01, 'GC 0-10 V blank divider = 10 V -> 3.3 V');
+  near(analogFrom({ signal: '4-20mA', rangeLow: 0, rangeHigh: 100 }, raw(1.98), GC).value, 50, 0.01, 'GC 4-20 mA blank = 165 ohm: 12 mA = 1.98 V');
+  for (const el of [{ signal: '0-5V' }, { signal: '0.5-4.5V' }, { signal: '0-10V' }, { signal: '4-20mA' }, { signal: '0-20mA' }, { signal: '1-5V' }])
+    for (const r of [0, 100, 511, 900, 1023]) near(analogFrom(el, r, GC).value, analogFrom(el, r).value, 1e-9, 'blank boxes read as before on a 3.3 V board: ' + el.signal);
+  // typed boxes now mean what they say on a 3.3 V board
+  near(analogFrom({ signal: '4-20mA', shunt: 250, rangeLow: 0, rangeHigh: 100 }, raw(3.0), GC).value, 50, 0.01, 'GC typed 250 ohm: 12 mA = 3.0 V = 50 % (was 88 %)');
+  near(analogFrom({ signal: '4-20mA', shunt: 165, rangeLow: 0, rangeHigh: 100 }, raw(1.98), GC).value, 50, 0.01, 'GC typed 165 ohm: 12 mA (was 18.2 mA)');
+  near(analogFrom({ signal: '0-10V', divider: 2, rangeLow: 0, rangeHigh: 200 }, raw(2.5), GC).value, 100, 0.01, 'GC typed divider 2: 2.5 V pin = 5 V sensor = 100 (was 151.5)');
+  assert.equal(analogFrom({ signal: '0-5V', divider: 2, rangeLow: 0, rangeHigh: 100 }, 511.5, GC).value, analogFrom({ signal: '0-5V', rangeLow: 0, rangeHigh: 100 }, 511.5, GC).value, 'a divider left from 0-10 V changes nothing on 0-5 V');
+  // twoPoint and raw never depend on the board
+  assert.deepEqual(analogFrom({ signal: 'twoPoint', cal1Raw: 400, cal1Value: 7, cal2Raw: 600, cal2Value: 4 }, 500, GC), analogFrom({ signal: 'twoPoint', cal1Raw: 400, cal1Value: 7, cal2Raw: 600, cal2Value: 4 }, 500));
+  assert.deepEqual(analogFrom({ scale: 0.1, offset: 2 }, 100, GC), analogFrom({ scale: 0.1, offset: 2 }, 100));
+  // ADS1115 keeps its own 6.144 V scale on any board
+  assert.deepEqual(analogFrom({ adc: 'ads1115', signal: '0-5V' }, 12000, GC), analogFrom({ adc: 'ads1115', signal: '0-5V' }, 12000));
+  // LM35: 25 °C = 0.25 V at the pin
+  const lm = { type: 'temperature', sensor: 'lm35', units: '°C' };
+  near(temperatureFrom(lm, 'A', raw(0.25), GC), 25, 0.01, 'GC LM35 blank Board voltage: 25 °C (was 37.9 °C)');
+  near(temperatureFrom({ ...lm, vref: 5 }, 'A', raw(0.25), GC), 37.88, 0.01, 'a saved 5 is kept (it can not be told from a typed 5)');
+  near(temperatureFrom(lm, 'A', 0.25 / 5 * 1023, 5), 25, 0.01, 'Mega LM35 as before');
+  near(temperatureFrom(lm, 'A', 0.25 / 5 * 1023), 25, 0.01, 'no board: 5 V as before');
+  console.log('3.3 V board analog ok');
+}
+{
+  const hw = (await import('node:fs')).readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8');
+  assert.match(hw, /analogFrom\(e, \+b, bv\)/, 'the Brain passes the board volts to Analog In');
+  assert.match(hw, /this\._temp\(e, 'A', b, bv\)/, 'and to LM35 / TMP36 probes');
+}
