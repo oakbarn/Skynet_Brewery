@@ -47,6 +47,11 @@ Process tourne sur une vraie carte, le chargement s'arrête avant d'écrire quoi
 
 1. Branchez la carte sur un port USB de l'ordinateur du Brain (celui où tourne Skynet). Utilisez un câble USB qui transmet les
    données : certains câbles ne font que charger.
+   **Un ESP32 livré déjà enfiché sur un bornier à vis : vérifiez-le d'abord.** Avant de brancher l'USB, vérifiez que les noms de
+   broches imprimés sur l'ESP32 correspondent aux noms du bornier juste à côté. Certains arrivent enfichés à l'envers (tournés bout
+   pour bout). Alors chaque nom de vis est faux, et une broche peut sembler être sur On en permanence, comme si le firmware était en
+   panne. Retournez l'ESP32 pour que les noms correspondent. Et **CMD**, à côté de **5V** sur beaucoup de borniers, se lit
+   facilement **GND** : n'y branchez rien.
 2. Ouvrez **☰ Menu > Interfaces** et appuyez sur **⚡ Load firmware…**.
 3. Choisissez la **Board** et le **USB Port** où elle est branchée. Absente de la liste ? Choisissez **🔄 Look again**.
    **Toujours pas de USB Port ?** Il manque peut-être à Windows le pilote de la puce USB de la carte. Dans le Gestionnaire de
