@@ -376,4 +376,5 @@ test/ifacesimbtn.test.js
 --no-warnings test/brewpanel.test.js
 --no-warnings test/voicepress.test.js
 test/spigotrow.test.js
+test/badnamefix.test.js
 test/mvonvessel.test.js
