@@ -6,7 +6,7 @@ const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'
 const PIC = 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg';
 assert.ok(fs.existsSync(new URL('../media/' + PIC, import.meta.url)), 'its picture');
 assert.ok(app.includes(`const SPIGOT_PIC = '${PIC}';`));
-assert.match(app, /if \(kind === 'spigot'\) \{ g\.image = SPIGOT_PIC; g\.label = spigotLabel\(draft\.graphics\); \}/, 'a Manual Valve Widget with the front elbow picture, Label spigot_n');
+assert.match(app, /if \(kind === 'spigot'\) \{ g\.image = SPIGOT_PIC; g\.label = spigotLabel\(draft\.graphics\); g\.spigot = true; \}/, 'a Manual Valve Widget with the front elbow picture, Label spigot_n');
 assert.match(app, /Front_Elbow: \[\[0\.5, 0\.5\], \[0\.5, 0\.99\]\]/, 'two IPs: the middle of the valve and its spout');
 assert.match(app, /const SPIGOT_ROW = \['Spigot \(.*?', \(\) => addIpFit\('manualValve', 'spigot'\)\];/);
 assert.match(app, /\[withCode\(SPIGOT_ROW\[0\], 'MV'\), SPIGOT_ROW\[1\]\]\]\],/, 'Add Widget > Manual');
