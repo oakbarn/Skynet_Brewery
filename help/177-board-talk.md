@@ -74,6 +74,26 @@ With older firmware, a line such as `ERR unknown command: DPING` means two lines
 | `SP <step> <steps> <moving> <homed>` | board → Brain | Stepper motor: where it is (in steps), moving (1) or not (0), homed (1) or not (0). |
 | `SH <step> <1\|0>` | board → Brain | Stepper motor homing done: 1 = found the switch, 0 = gave up. |
 | `SD <0\|1>` | board → Brain | Ethernet boards: 1 = an SD card is in the shield. SD cards are not supported: take it out. |
+| `NET` | Brain → board | What is your network address? |
+| `NET <address\|none> [WIFI\|ETH]` | board → Brain | The board's network address, and whether it is on WiFi or Ethernet. none = no network joined yet. |
+| `WIFI <name hex> <password hex> [fixed address]` | Brain → board | Join this WiFi. The name and password are sent as hex; Board Talk and the Log hide the password. |
+| `WIFI OFF` | Brain → board | Forget the WiFi: USB only (a board with a WiFi shield). |
+| `WIFI <OK address\|FAIL why>` | board → Brain | The board joined the WiFi at this address, or could not, and why. |
+| `WIFIFW?` | Brain → board | Which firmware is in your WiFi chip? (boards with a WINC1500 WiFi chip) |
+| `WIFIFW <installed> <A\|B> <latest> \| NONE` | board → Brain | The WiFi chip's firmware and the latest for it, or NONE (no WiFi chip in use). |
+| `ETHIP <fixed address\|DHCP\|OFF>` | Brain → board | Ethernet: use this fixed address, or let the router give one (DHCP), or Ethernet off. |
+| `ETHIP <OK ...\|FAIL why>` | board → Brain | Ethernet set (the board may restart), or not, and why. |
+| `LOG?` | Brain → board | Send me your fermentation log: the readings kept while the Brain was away. |
+| `LOG <time> <0\|1> <reading> \| END <count> \| CLEARED` | board → Brain | One fermentation log reading (1 = its time is a guess), the end of the log, or the log is wiped. |
+| `LOG CLEAR` | Brain → board | Wipe your fermentation log (the Brain has saved it). |
+| `CFG BOARD <board>` | Brain → board | Which board this is (the Interface's Board). The board answers BOARD and may restart to use it. |
+| `BOARD <board>` | board → Brain | The board's Board is now this one. |
+| `CFG INV <pin> <0\|1>` | Brain → board | 1 = ON drives this pin LOW (Active Low); 0 = ON drives it HIGH. |
+| `CFG OW <pin> <9-12>` | Brain → board | OneWire probes on this pin, and how fine their readings are (9 to 12 bits). |
+| `CFG HX <DT pin> <SCK pin>` | Brain → board | A load-cell (HX711) board on these two pins (a Scale). |
+| `CFG ADS 0 S` | Brain → board | An ADS1115 analog board on the I2C pins. |
+| `CFG TIME <Unix seconds>` | Brain → board | The time, for the fermentation log. |
+| `U3 <0\|1>` | board → Brain | ESP32: GPIO 3 is a Port (1) or the USB receive line (0). |
 | `ERR <text>` | board → Brain | The board reports a problem, in its own words. |
 
 A line the Skynet programs do not use is shown as "The Skynet programs do not use this line". A board running another program

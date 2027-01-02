@@ -74,6 +74,26 @@ Avec un micrologiciel plus ancien, une ligne comme `ERR unknown command: DPING` 
 | `SP <step> <steps> <moving> <homed>` | carte → Brain | Moteur pas à pas : où il est (en pas), en mouvement (1) ou non (0), à l'origine (1) ou non (0). |
 | `SH <step> <1\|0>` | carte → Brain | Mise à l'origine du moteur pas à pas finie : 1 = interrupteur trouvé, 0 = abandon. |
 | `SD <0\|1>` | carte → Brain | Cartes Ethernet : 1 = une carte SD est dans le shield. Les cartes SD ne sont pas prises en charge : retirez-la. |
+| `NET` | Brain → carte | Quelle est ton adresse réseau ? |
+| `NET <address\|none> [WIFI\|ETH]` | carte → Brain | L'adresse réseau de la carte, et si elle est en WiFi ou en Ethernet. none = pas encore de réseau. |
+| `WIFI <name hex> <password hex> [fixed address]` | Brain → carte | Rejoindre ce WiFi. Le nom et le mot de passe sont envoyés en hexadécimal ; Board Talk et le Log cachent le mot de passe. |
+| `WIFI OFF` | Brain → carte | Oublier le WiFi : USB seulement (une carte avec un shield WiFi). |
+| `WIFI <OK address\|FAIL why>` | carte → Brain | La carte a rejoint le WiFi à cette adresse, ou n'a pas pu, et pourquoi. |
+| `WIFIFW?` | Brain → carte | Quel firmware est dans ta puce WiFi ? (cartes avec une puce WiFi WINC1500) |
+| `WIFIFW <installed> <A\|B> <latest> \| NONE` | carte → Brain | Le firmware de la puce WiFi et le plus récent pour elle, ou NONE (pas de puce WiFi utilisée). |
+| `ETHIP <fixed address\|DHCP\|OFF>` | Brain → carte | Ethernet : utiliser cette adresse fixe, ou laisser le routeur en donner une (DHCP), ou Ethernet éteint. |
+| `ETHIP <OK ...\|FAIL why>` | carte → Brain | Ethernet réglé (la carte peut redémarrer), ou non, et pourquoi. |
+| `LOG?` | Brain → carte | Envoie-moi ton journal de fermentation : les lectures gardées pendant l'absence du Brain. |
+| `LOG <time> <0\|1> <reading> \| END <count> \| CLEARED` | carte → Brain | Une lecture du journal de fermentation (1 = son heure est estimée), la fin du journal, ou le journal est effacé. |
+| `LOG CLEAR` | Brain → carte | Efface ton journal de fermentation (le Brain l'a enregistré). |
+| `CFG BOARD <board>` | Brain → carte | Quelle carte c'est (la Board de l'Interface). La carte répond BOARD et peut redémarrer pour l'utiliser. |
+| `BOARD <board>` | carte → Brain | La Board de la carte est maintenant celle-ci. |
+| `CFG INV <pin> <0\|1>` | Brain → carte | 1 = ON met cette broche à LOW (Active Low) ; 0 = ON la met à HIGH. |
+| `CFG OW <pin> <9-12>` | Brain → carte | Sondes OneWire sur cette broche, et la finesse de leurs lectures (9 à 12 bits). |
+| `CFG HX <DT pin> <SCK pin>` | Brain → carte | Une carte de pesée (HX711) sur ces deux broches (une balance). |
+| `CFG ADS 0 S` | Brain → carte | Une carte analogique ADS1115 sur les broches I2C. |
+| `CFG TIME <Unix seconds>` | Brain → carte | L'heure, pour le journal de fermentation. |
+| `U3 <0\|1>` | carte → Brain | ESP32 : GPIO 3 est un Port (1) ou la ligne de réception USB (0). |
 | `ERR <text>` | carte → Brain | La carte signale un problème, dans ses propres mots. |
 
 Une ligne que les programmes Skynet n'utilisent pas s'affiche comme « The Skynet programs do not use this line ». Une carte qui fait tourner un autre programme

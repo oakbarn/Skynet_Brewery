@@ -17637,8 +17637,8 @@ const SENSOR_FIELDS = {
   pt1000: [['device', 'Device', 'dev'], ['channel', 'MAX31865 chip-select (CS) pin (Mega: D14-D17, D22-D39, D41-D43, D47-D49, D53)', 'pin', 'rtdcs'], ['wires', 'Probe wires', 'sel', ['2', '3', '4']], ['rref', 'Board reference resistor (ohm)', 'num', null, false, false, { def: 4300 }]],
   thermocouple: [['device', 'Device', 'dev'], ['channel', 'MAX31855 / MAX31856 board chip-select (CS) pin', 'pin', 'digital'], ['tcType', 'Thermocouple type (MAX31855 boards are K only)', 'sel', ['K', 'J', 'T', 'N', 'E', 'R', 'S', 'B']]],
   ntc: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['r0', 'Thermistor ohm at 25 °C', 'num'], ['beta', 'Beta value (data sheet, often 3950)', 'num'], ['series', 'Series resistor (ohm)', 'num'], ['wiring', 'Wiring', 'sel', ['toGround', 'toVcc']], ['shA', 'Steinhart-Hart A (blank = use Beta)', 'num'], ['shB', 'Steinhart-Hart B', 'num'], ['shC', 'Steinhart-Hart C', 'num']],
-  lm35: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (5 for a Mega, 3.3 for an ESP32)', 'num', null, false, false, { def: 5 }]],
-  tmp36: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (5 for a Mega, 3.3 for an ESP32)', 'num', null, false, false, { def: 5 }]],
+  lm35: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (blank = the board\'s own: 5 on a Mega, 3.3 on an ESP32)', 'num']],
+  tmp36: [['device', 'Device', 'dev'], ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['vref', 'Board voltage (blank = the board\'s own: 5 on a Mega, 3.3 on an ESP32)', 'num']],
 };
 const SIGNAL_FIELDS = {
   raw: [['scale', 'Scale (multiplies the raw 0-1023 reading)', 'num'], ['offset', 'Offset', 'num']],
@@ -19305,7 +19305,7 @@ function fieldsOf(item) {
     const sig = item.signal || 'raw';
     return [['inline', 'Inline in a pipe, e.g. a flow sensor (gets IN and OUT IPs)', 'bool'], ['device', 'Device', 'dev'], ['adc', 'Read by', 'sel', ['board', 'ads1115'], true], item.adc === 'ads1115' ? ['channel', 'ADS1115 channel (0-3)', 'num'] : ['channel', 'Analog pin (A0-A15, or 54-69)', 'pin', 'analog'], ['signal', 'Sensor signal', 'sel', ['raw', '0-5V', '0.5-4.5V', '1-5V', '0-10V', '4-20mA', '0-20mA', 'twoPoint'], true],
       ...SIGNAL_FIELDS[sig] ?? SIGNAL_FIELDS.range,
-      ...(sig === '0-10V' ? [['divider', 'Input divider (10 V -> 5 V = 2)', 'num']] : []), ...(sig.endsWith('mA') ? [['shunt', 'Resistor across the input (ohm, usually 250)', 'num']] : []),
+      ...(sig === '0-10V' ? [['divider', 'Input divider (blank: 10 V down to the board\'s volts, 2 on a 5 V board, 3.03 on a 3.3 V board)', 'num']] : []), ...(sig.endsWith('mA') ? [['shunt', 'Resistor across the input (ohm; blank: 250 on a 5 V board, 165 on a 3.3 V board)', 'num']] : []),
       ['calibrations', 'Calibrations (used instead of the settings above, from the raw reading)', 'calchain', null, false, false, { tip: CAL_TIP }], SMOOTH_FIELD, ['prefix', 'Prefix', 'text'],
       ['units', 'Units', 'gpick', 'units', true, false, { tip: QTY_UNITS_TIP }],
       ...(qtyFamily(item.units) === 'press' ? [['metricPressure', 'Metric pressure in', 'sel', METRIC_PRESSURE, false, false, { tip: METRIC_PRESSURE_TIP }]] : []),
