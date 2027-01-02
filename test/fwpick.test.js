@@ -68,4 +68,10 @@ import { fwUseRows } from '../public/fwpick.js';
 assert.ok(server.includes("sameBoard.find(d => d.connection === 'serial' && String(d.port ?? '').toLowerCase() === portPath.toLowerCase())?.name"));
 assert.ok(server.includes("'/ui/firmware/loaded'") && /const r = fwJob && !fwJob\.running && fwJob\.result;/.test(server), 'the version is the Brain\'s own record');
 assert.ok(app.includes("await api('POST', '/ui/firmware/loaded', { name: made })"));
+// the Connection column: the real link on one line (2027-01-01: "is it possible on this to show the Connection")
+assert.ok(app.includes("if (!d.port) return `${kind}, no Port picked`;") && app.includes("`${kind} ${d.port}${gone ? ' (not plugged in)' : ''}`"));
+assert.ok(app.includes("class: 'connCell'") && fs.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8').includes('#devBody td.connCell { white-space: nowrap; }'));
+// a sample's pretend Mega has no board saved (2027-01-01: his second Mega was offered only Add as an Interface)
+assert.deepEqual(fwUseRows({ devices: [{ id: 'BM', name: 'Brewery Mega', connection: 'simulator', realConnection: 'serial' }], board: 'mega' }).rows.map(r => r.name), ['Brewery Mega']);
+assert.ok(app.includes('const same = S.config.devices.filter(d => canSwap(boardOf(d), w.board));'));
 console.log('fwpick: all tests passed');

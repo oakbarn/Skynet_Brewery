@@ -17,7 +17,7 @@ Posez la souris sur le nom d'une colonne pour son Hover Help :
 | **Name** | Le nom de l'Interface, celui que vous lui avez donné en l'ajoutant : Hot Side, Fermentation, le nom de votre brasserie. |
 | **Board** | Le type de carte : l'Arduino Mega (la norme), une autre carte Arduino, un ESP32 ou un Raspberry Pi. Voir [Cartes Skynet](206-skynet-boards). |
 | **Mode** | Simulator : le panel fait semblant d'être cette carte, et rien ne va à une vraie carte. Real : le panel parle à la vraie carte. Le panel passe de l'un à l'autre sur la barre Simulator. |
-| **Connection** | Comment la carte est reliée au Brain : USB, Ethernet ou WiFi. Posez la souris dessus pour voir son USB Port ou son Network address. |
+| **Connection** | Comment la carte est reliée au Brain, avec son USB Port ou son Network address, sur une ligne : **USB COM4**, **WiFi 192.168.1.60**. **(not plugged in)** veut dire que le Brain ne voit pas ce USB Port en ce moment. **USB, no Port picked** veut dire que l'Interface n'a pas encore de USB Port : **⚙ Change** pour le choisir. |
 | **Rating** | À quel point la Connection est sûre pour cette carte : Best, Good, OK ou Poor. L'USB est le plus sûr ; Ethernet et WiFi dépendent de votre réseau. |
 | **Lost Comm** | Lost Comm : si la carte n'entend rien du Brain pendant ce temps, elle met toutes ses sorties sur OFF |
 | **Status** | La carte parle-t-elle au Brain : connected, connecting, no answer ou disabled. Posez la souris dessus pour en savoir plus (le programme de la carte et sa version, ou ce qui ne va pas). |

@@ -76,4 +76,19 @@ assert.ok(!si.SETUP_QUESTIONS.find(q => q.id === 'automation').choices.some(([k]
   assert.match(app, /if \(planNoRet\(plan\)\) plan\.noRet = true;/, 'the build uses the same test');
   const a = si.onePotFill({ potKind: 'one', onePot: { outlet: 'spigot' }, vesselLabel: 'My Brew Pot', vesselHeat: 'gasstove', haveManifold: 'yes', mfPumps: '0' });
   const line = si.mfPicksFor(a).find(([k]) => k === 'skynet'); assert.equal(line?.[2], si.MF_ONE_POT_GRAVITY_LINE); }
+
+// No Outlet, then a Manifold that joins to its Spigot (2027-01-01, his picture: the pot with no Spigot and a hose joined to nothing): a blue
+// pop-up asks which is correct; a Spigot sets the pot's Outlet, No Outlet takes the Manifold pick away; asked again at Save and Build all
+{ const base = { potKind: 'one', vesselLabel: 'My Brew Pot', haveManifold: 'yes', mfPumps: '0' };
+  for (const k of ['hose', 'hosePump', 'skynet', 'skynetFerm', 'skynetFermTap']) assert.ok(si.spigotClash({ ...base, onePot: { outlet: 'none' }, mfPick: k }), k);
+  assert.ok(!si.spigotClash({ ...base, onePot: { outlet: 'none' }, mfPick: 'own' }), 'Draw my Own fits a pot with no outlet');
+  assert.ok(!si.spigotClash({ ...base, onePot: { outlet: 'spigot' }, mfPick: 'hose' })); assert.ok(!si.spigotClash({ ...base, onePot: { outlet: 'ball' }, mfPick: 'hose' }));
+  assert.ok(!si.spigotClash({ ...base, potKind: 'three', onePot: { outlet: 'none' }, mfPick: 'skynet' }), 'One Pot only');
+  const w = si.spigotClashWords({ ...base, onePot: { outlet: 'none' }, mfPick: 'hose' }); assert.match(w.paras[0], /My Brew Pot was answered with No Outlet, but "Just a hose on the spigot"/);
+  const y = si.spigotClashFix({ ...base, onePot: { outlet: 'none' }, mfPick: 'hose' }, true); assert.equal(y.onePot.outlet, 'spigot'); assert.equal(y.mfPick, 'hose'); assert.ok(!si.spigotClash(y));
+  assert.equal(si.interviewPot(si.onePotFill(y), 'vessel').outlet, 'spigot', 'the build gets its Spigot');
+  const n = si.spigotClashFix({ ...base, onePot: { outlet: 'none' }, mfPick: 'hose' }, false); assert.equal(n.mfPick, undefined); assert.equal(n.onePot.outlet, 'none');
+  assert.match(app, /q\.id === 'mfPick' && spigotClash\(a\)\) queueMicrotask/, 'asked when the Manifold is picked');
+  assert.match(app, /if \(spigotClash\(a\)\) \{ const c = await spigotClashAsk\(a\);/, 'asked again at Save and Build all');
+  assert.match(app, /setupPop\('blue', w\.text, \[\[SPIGOT_CLASH_YES, true, 'primary'\], \[SPIGOT_CLASH_NO, 'no'\]\]/, 'blue, the Spigot first'); }
 console.log('one pot build ok');
