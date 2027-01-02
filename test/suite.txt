@@ -1,0 +1,378 @@
+# Skynet's whole test suite, run in this order by `npm test` (tools/run-tests.js). One test per line, so two pull requests that
+# each add a test no longer clash on one long line in package.json. Each line is what follows `node` on the command line; the suite
+# stops at the first test that fails, as the old `a && b && c` line did. Lines starting with # and blank lines are skipped.
+--no-warnings test/vesselsize.test.js
+--no-warnings test/valveswitch.test.js
+--no-warnings test/interviewafterimport.test.js
+--no-warnings test/movableprobe.test.js
+--no-warnings test/floatmount.test.js
+--no-warnings test/headlabel.test.js
+--no-warnings test/equipnamed.test.js
+--no-warnings test/chillerkit.test.js
+--no-warnings test/equipadd.test.js
+--no-warnings test/groups.test.js
+--no-warnings test/groupkeys.test.js
+--no-warnings test/importports.test.js
+test/mqttwhere.test.js
+--no-warnings test/mqttlock.test.js
+test/premade2v.test.js
+test/burnerlight.test.js
+test/ddlbenter.test.js
+test/spargesteambuild.test.js
+test/burnervoice.test.js
+test/engine.test.js
+test/goline.test.js
+test/mtnotice.test.js
+test/freshstart.test.js
+test/stoppanel.test.js
+--no-warnings test/fermentor.test.js
+--no-warnings test/fermimport.test.js
+test/links.test.js
+test/wiring.test.js
+test/nosideways.test.js
+test/rolematch.test.js
+test/seed.test.js
+test/globals.test.js
+test/variables.test.js
+test/brucontrol.test.js
+test/devices.test.js
+--no-warnings test/samples.test.js
+test/vectorize.test.js
+test/mediafiles.test.js
+test/filemove.test.js
+test/auth.test.js
+test/messaging.test.js
+test/help.test.js
+test/steppers.test.js
+test/mqtt.test.js
+--no-warnings test/simulation.test.js
+--no-warnings test/displayname.test.js
+test/alarms.test.js
+test/language.test.js
+test/restart.test.js
+--no-warnings test/backpath.test.js
+test/schemas.test.js
+test/profiles.test.js
+--no-warnings test/manualvalve.test.js
+--no-warnings test/tapwater.test.js
+test/configfile.test.js
+test/editor.test.js
+test/processorder.test.js
+test/helpmap.test.js
+test/richtext.test.js
+test/naming.test.js
+test/sharedport.test.js
+test/running.test.js
+test/logcsv.test.js
+test/version.test.js
+test/official.test.js
+test/textbox.test.js
+test/templates.test.js
+test/renames.test.js
+test/keys.test.js
+test/picgroups.test.js
+test/skynetpics.test.js
+test/names.test.js
+test/filedate.test.js
+test/autofill.test.js
+test/pigpio.test.js
+test/clones.test.js
+test/copytab.test.js
+--no-warnings test/mvwidget.test.js
+test/styles.test.js
+test/vername.test.js
+--no-warnings test/skconst.test.js
+--no-warnings test/override.test.js
+--no-warnings test/processwidgets.test.js
+--no-warnings test/itemapi.test.js
+--no-warnings test/brewprocess.test.js
+--no-warnings test/schematemplates.test.js
+--no-warnings test/recipe.test.js
+--no-warnings test/gkinds.test.js
+test/pipes.test.js
+--no-warnings test/pumpcover.test.js
+--no-warnings test/semi.test.js
+test/shortkeys.test.js
+--no-warnings test/flowcolor.test.js
+--no-warnings test/gpersist.test.js
+test/brainmove.test.js
+--no-warnings test/pumpclick.test.js
+--no-warnings test/boltoverlay.test.js
+test/appwindow.test.js
+test/seethrough.test.js
+--no-warnings test/deadband.test.js
+test/mbvdialog.test.js
+test/qdhose.test.js
+test/pumpstandard.test.js
+test/valvestandard.test.js
+test/probetees.test.js
+--no-warnings test/vwidget.test.js
+--no-warnings test/dbgroup.test.js
+--no-warnings test/datawidget.test.js
+--no-warnings test/vsizing.test.js
+test/elemdialog.test.js
+test/pwmdialog.test.js
+test/probedialog.test.js
+test/picturedialog.test.js
+test/sightglass.test.js
+test/labelguard.test.js
+test/tapvalve.test.js
+test/importer.test.js
+--no-warnings test/connect.test.js
+test/bruimport.test.js
+--no-warnings test/apiname.test.js
+--no-warnings test/gdeclare.test.js
+--no-warnings test/null.test.js
+test/manifold.test.js
+test/hoverhelp.test.js
+test/devicedrill.test.js
+--no-warnings test/heatmethod.test.js
+--no-warnings test/precise.test.js
+--no-warnings test/autotune.test.js
+test/themes.test.js
+--no-warnings test/dial.test.js
+test/propshot.test.js
+--no-warnings test/appliance.test.js
+test/procclose.test.js
+test/vesselbuilder.test.js
+--no-warnings test/vesselpot.test.js
+--no-warnings test/dualthrow.test.js
+--no-warnings test/predictive.test.js
+--no-warnings test/calibrations.test.js
+--no-warnings test/hydrometer.test.js
+--no-warnings test/instances.test.js
+--no-warnings test/heathysrange.test.js
+test/helpformat.test.js
+--no-warnings test/offsetsign.test.js
+test/stepbystep.test.js
+--no-warnings test/brainpower.test.js
+test/buildfirst.test.js
+--no-warnings test/buildkept.test.js
+--no-warnings test/outsidelinks.test.js
+test/helpfrench.test.js
+--no-warnings test/mediapaths.test.js
+--no-warnings test/alarmattrs.test.js
+test/hoverfrench.test.js
+test/buildmode.test.js
+test/eqinterview.test.js
+test/brainstate.test.js
+test/iptype.test.js
+test/pipesplit.test.js
+--no-warnings test/flameout.test.js
+test/chillerpipe.test.js
+test/chilleroverlay.test.js
+test/chillermove.test.js
+test/chillerbundle.test.js
+test/stovetop.test.js
+--no-warnings test/icecan.test.js
+--no-warnings test/methodsettings.test.js
+test/buildcomeback.test.js
+test/dblsettings.test.js
+--no-warnings test/eqpaste.test.js
+--no-warnings test/onewire.test.js
+test/glossary.test.js
+--no-warnings test/unitconvert.test.js
+test/dialogmodel.test.js
+test/panelupdate1.test.js
+test/panelupdate2.test.js
+--no-warnings test/panelupdate3.test.js
+test/voiceunique.test.js
+--no-warnings test/tabvoice.test.js
+--no-warnings test/voicecurtain.test.js
+test/recheck1.test.js
+test/recheck2.test.js
+test/recheck3.test.js
+test/panelupdate5.test.js
+test/report.test.js
+--no-warnings test/portreport.test.js
+--no-warnings test/wiringlook.test.js
+--no-warnings test/sampleports.test.js
+--no-warnings test/hosebibvertical.test.js
+test/svbox.test.js
+--no-warnings test/probesv.test.js
+--no-warnings test/firehose.test.js
+--no-warnings test/ifaceremove.test.js
+test/pipecross.test.js
+--no-warnings test/liveunits.test.js
+test/brainoff.test.js
+--no-warnings test/panelupdate8.test.js
+--no-warnings test/closeallvalves.test.js
+--no-warnings test/heatersoff.test.js
+test/tapfed.test.js
+test/procopen.test.js
+--no-warnings test/delay.test.js
+--no-warnings test/panelupdate9.test.js
+--no-warnings test/brewtimers.test.js
+--no-warnings test/panelupdate10.test.js
+--no-warnings test/panelupdate11.test.js
+--no-warnings test/prepostboil.test.js
+test/tplfrombuild.test.js
+--no-warnings test/noport.test.js
+test/touchfriendly.test.js
+--no-warnings test/norecipe.test.js
+test/gglobalwidgets.test.js
+--no-warnings test/newsec.test.js
+--no-warnings test/startedby.test.js
+--no-warnings test/setupinterview.test.js
+--no-warnings test/recipeinterview.test.js
+--no-warnings test/recipesteps.test.js
+test/boilask.test.js
+--no-warnings test/videofixes.test.js
+test/gasvalve.test.js
+test/brainpage.test.js
+--no-warnings test/mvset.test.js
+--no-warnings test/maxbrew.test.js
+--no-warnings test/transfers.test.js
+--no-warnings test/volumes.test.js
+--no-warnings test/correct1205.test.js
+--no-warnings test/savebuildtab.test.js
+test/yesfocus.test.js
+--no-warnings test/igniteropen.test.js
+--no-warnings test/pipeRejoin.test.js
+--no-warnings test/sparge-bundle.test.js
+--no-warnings test/hapirelay.test.js
+--no-warnings test/newbrewday.test.js
+--no-warnings test/aiovolfocus.test.js
+--no-warnings test/boxtabfocus.test.js
+--no-warnings test/manifoldsets.test.js
+test/manifoldgrid.test.js
+test/rimsdialog.test.js
+test/stepperports.test.js
+test/owpick.test.js
+--no-warnings test/buildportcheck.test.js
+--no-warnings test/bruscripts.test.js
+--no-warnings test/ownimport.test.js
+--no-warnings test/inspectors.test.js
+--no-warnings test/importvessels.test.js
+--no-warnings test/graphtemp.test.js
+--no-warnings test/importmodel.test.js
+--no-warnings test/resize.test.js
+--no-warnings test/importpick.test.js
+--no-warnings test/importpumps.test.js
+--no-warnings test/importvalves.test.js
+--no-warnings test/defaultschema.test.js
+test/gristmarkicon.test.js
+--no-warnings test/errorfixline.test.js
+--no-warnings test/videowidget.test.js
+--no-warnings test/esp32wroom.test.js
+--no-warnings test/lowvoltimport.test.js
+--no-warnings test/partsferm.test.js
+--no-warnings test/flowcatchup.test.js
+--no-warnings test/brewsteps.test.js
+--no-warnings test/vesselroles.test.js
+--no-warnings test/flysparge.test.js
+--no-warnings test/brewjobsimport.test.js
+--no-warnings test/hermsfollow.test.js
+--no-warnings test/premadepumps.test.js
+--no-warnings test/brewhousebuild.test.js
+--no-warnings test/externalherms.test.js
+--no-warnings test/flysparge-flow.test.js
+--no-warnings test/flysparge2pump.test.js
+--no-warnings test/boilvideo.test.js
+test/hiddenmark.test.js
+test/timerhover.test.js
+test/buildpics.test.js
+--no-warnings test/gasburnerimport.test.js
+--no-warnings test/gasburner.test.js
+test/handlitburner.test.js
+test/interviewfinds1224.test.js
+test/importhints.test.js
+--no-warnings test/watertarget.test.js
+--no-warnings test/hopdrop.test.js
+test/importerserve.test.js
+--no-warnings test/fermchiller.test.js
+--no-warnings test/importreview.test.js
+--no-warnings test/fermcoolmatch.test.js
+--no-warnings test/modulelink.test.js
+--no-warnings test/scaledevice.test.js
+--no-warnings test/fermschedule.test.js
+--no-warnings test/fermrun.test.js
+test/fieldback.test.js
+--no-warnings test/espflash.test.js
+--no-warnings test/fwswitch.test.js
+--no-warnings test/boardflash.test.js
+--no-warnings test/samstuck.test.js
+--no-warnings test/uf2drive.test.js
+--no-warnings test/fwpick.test.js
+--no-warnings test/fwportuse.test.js
+--no-warnings test/boardswap.test.js
+--no-warnings test/esp32pin3.test.js
+--no-warnings test/sharedports.test.js
+--no-warnings test/linkmove.test.js
+--no-warnings test/esp32log.test.js
+--no-warnings test/invert.test.js
+test/buildlook.test.js
+--no-warnings test/openingvalves.test.js
+--no-warnings test/futureuse.test.js
+--no-warnings test/pr965items.test.js
+--no-warnings test/voicecheck.test.js
+--no-warnings test/equipcheck.test.js
+--no-warnings test/fermglycol.test.js
+--no-warnings test/importgraphs.test.js
+test/fermimportband.test.js
+test/importvoicecarry.test.js
+--no-warnings test/importleftovers.test.js
+--no-warnings test/mashdelta.test.js
+--no-warnings test/brewreminders.test.js
+--no-warnings test/fermalarms.test.js
+--no-warnings test/fwprompt.test.js
+--no-warnings test/hosejoinlayer.test.js
+--no-warnings test/eoffscope.test.js
+--no-warnings test/comingitems.test.js
+--no-warnings test/aio.test.js
+--no-warnings test/grainwords.test.js
+--no-warnings test/aiopump.test.js
+--no-warnings test/aiobrewday.test.js
+--no-warnings test/startpins.test.js
+--no-warnings test/esp32motors.test.js
+--no-warnings test/tablink.test.js
+--no-warnings test/transferhose.test.js
+--no-warnings test/fermhold.test.js
+--no-warnings test/serialpace.test.js
+--no-warnings test/usbport4100.test.js
+--no-warnings test/m0log.test.js
+--no-warnings test/fermrestart.test.js
+test/brufeather.test.js
+--no-warnings test/simstart.test.js
+test/buildlayout.test.js
+--no-warnings test/voiceswaps.test.js
+--no-warnings test/redvalves.test.js
+--no-warnings test/fermplacement.test.js
+--no-warnings test/ricehulls.test.js
+test/vesselvalvesize.test.js
+--no-warnings test/idchange.test.js
+--no-warnings test/samplerecipes.test.js
+test/importerback.test.js
+--no-warnings test/interviewfinds1229.test.js
+--no-warnings test/interviewfinds1231.test.js
+--no-warnings test/nosparge.test.js
+--no-warnings test/manifoldpush2.test.js
+--no-warnings test/usbready.test.js
+--no-warnings test/noboil.test.js
+--no-warnings test/noboilsteps.test.js
+--no-warnings test/lowoxygen.test.js
+--no-warnings test/fermtop.test.js
+--no-warnings test/brewguides.test.js
+--no-warnings test/gridspread.test.js
+--no-warnings test/mvdefaultpic.test.js
+--no-warnings test/barhold.test.js
+--no-warnings test/meterpick.test.js
+--no-warnings test/cleanerguard.test.js
+--no-warnings test/probecal.test.js
+--no-warnings test/sampleoverwrite.test.js
+--no-warnings test/pumpvalvenames.test.js
+--no-warnings test/importfinds1231.test.js
+--no-warnings test/igniters.test.js
+--no-warnings test/owntypes.test.js
+--no-warnings test/contactorstep.test.js
+--no-warnings test/contactortick.test.js
+--no-warnings test/onoffalarm.test.js
+--no-warnings test/heldclear.test.js
+test/ifacesimbtn.test.js
+--no-warnings test/valvewalk.test.js
+--no-warnings test/onepotbuild.test.js
+--no-warnings test/importrehearsal.test.js
+--no-warnings test/brewhouseplace.test.js
+--no-warnings test/brewpanel.test.js
+--no-warnings test/voicepress.test.js
+test/spigotrow.test.js
