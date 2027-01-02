@@ -3190,3 +3190,6 @@ body:has(dialog[open]) #buildBack { display: none; }
 
 /* the generic wiring caveat on the OneWire Probes tab (OakBarn Brewery, 2027-01-01) */
 .wireCheck { color: #d33; font-weight: 600; margin: 4px 0 10px; }
+
+/* Load firmware: the ESP32 BOOT button ask, big and red (2027-01-02) */
+.fwHoldBoot { font-size: 1.3em; font-weight: 700; }

@@ -64,7 +64,7 @@ Avec un micrologiciel plus ancien, une ligne comme `ERR unknown command: DPING` 
 | `HOME <step> <steps/s> <max> <position>` | Brain → carte | Moteur pas à pas : tourner jusqu'à toucher l'interrupteur d'origine. |
 | `EN <step> <0\|1>` | Brain → carte | Pilote du moteur pas à pas arrêté (0, le moteur tourne librement) ou en marche (1). |
 | `DI <pin> <0\|1>` | carte → Brain | Entrée numérique : la broche lit OFF (0) ou ON (1). Envoyée à chaque changement, et toutes les quelques secondes. |
-| `A <n> <0-1023>` | carte → Brain | Entrée analogique A<n> : sa lecture, 0 (0 V) à 1023 (5 V). Chaque seconde. |
+| `A <n> <0-1023>` | carte → Brain | Entrée analogique A<n> : sa lecture, 0 (0 V) à 1023 (5 V sur une carte 5 V, 3,3 V sur une carte 3,3 V comme un ESP32 ou une Grand Central). Chaque seconde. |
 | `ADS <channel> <raw>` | carte → Brain | Carte analogique ADS1115, canal 0-3 : 0 à 32767 correspond à 0 à 6,144 V. Chaque seconde. |
 | `RTD <pin> <raw\|NAN>` | carte → Brain | Lecture d'une sonde PT100 / PT1000 (0-32767). NAN = la sonde ne marche pas (une panne). |
 | `TC <pin> <°C\|NAN>` | carte → Brain | Température d'un thermocouple en °C. NAN = la sonde est ouverte ou en court-circuit. |

@@ -64,7 +64,7 @@ With older firmware, a line such as `ERR unknown command: DPING` means two lines
 | `HOME <step> <steps/s> <max> <position>` | Brain → board | Stepper motor: turn until the home switch is hit. |
 | `EN <step> <0\|1>` | Brain → board | Stepper motor driver off (0, the motor turns freely) or on (1). |
 | `DI <pin> <0\|1>` | board → Brain | Digital input: the pin reads OFF (0) or ON (1). Sent on every change, and every few seconds. |
-| `A <n> <0-1023>` | board → Brain | Analog input A<n>: its reading, 0 (0 V) to 1023 (5 V). Every second. |
+| `A <n> <0-1023>` | board → Brain | Analog input A<n>: its reading, 0 (0 V) to 1023 (5 V on a 5 V board, 3.3 V on a 3.3 V board such as an ESP32 or a Grand Central). Every second. |
 | `ADS <channel> <raw>` | board → Brain | ADS1115 analog board, channel 0-3: 0 to 32767 is 0 to 6.144 V. Every second. |
 | `RTD <pin> <raw\|NAN>` | board → Brain | PT100 / PT1000 probe reading (0-32767). NAN = the probe is not working (a fault). |
 | `TC <pin> <°C\|NAN>` | board → Brain | Thermocouple temperature in °C. NAN = the probe is open or shorted. |

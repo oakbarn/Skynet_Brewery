@@ -32,7 +32,7 @@ export const BOARD_COMMANDS = [
   ['HOME', '<step> <steps/s> <max> <position>', 'to', 'Stepper motor: turn until the home switch is hit.'],
   ['EN', '<step> <0|1>', 'to', 'Stepper motor driver off (0, the motor turns freely) or on (1).'],
   ['DI', '<pin> <0|1>', 'from', 'Digital input: the pin reads OFF (0) or ON (1). Sent on every change, and every few seconds.'],
-  ['A', '<n> <0-1023>', 'from', 'Analog input A<n>: its reading, 0 (0 V) to 1023 (5 V). Every second.'],
+  ['A', '<n> <0-1023>', 'from', 'Analog input A<n>: its reading, 0 (0 V) to 1023 (5 V on a 5 V board, 3.3 V on a 3.3 V board such as an ESP32 or a Grand Central). Every second.'],
   ['ADS', '<channel> <raw>', 'from', 'ADS1115 analog board, channel 0-3: 0 to 32767 is 0 to 6.144 V. Every second.'],
   ['RTD', '<pin> <raw|NAN>', 'from', 'PT100 / PT1000 probe reading (0-32767). NAN = the probe is not working (a fault).'],
   ['TC', '<pin> <°C|NAN>', 'from', 'Thermocouple temperature in °C. NAN = the probe is open or shorted.'],
@@ -69,18 +69,24 @@ export const BOARD_COMMANDS = [
 const hexText = h => { if (!h || !/^([0-9a-f]{2})+$/i.test(h)) return ''; try { return decodeURIComponent(h.replace(/(..)/g, '%$1')); } catch { return ''; } };
 const NUM = s => s !== undefined && /^-?\d+(\.\d+)?$/.test(s);
 // Plain words for one line. dir: 'out' (Brain to board) or 'in' (board to Brain)
-export function explainLine(line, dir = 'in') {
+// opts (from the board's row in boards.js): volts = its analog full scale, 5 or 3.3 (a 3.3 V board reads 0-1023 as 0-3.3 V);
+// label = how it names a Port (an ESP32 says "GPIO 13", Rule 2.91). Without them: a 5 V board, "Pin 13".
+export function explainLine(line, dir = 'in', opts = {}) {
   const parts = String(line ?? '').trim().split(/\s+/), w = (parts[0] ?? '').toUpperCase(), a = parts[1], b = parts[2];
   if (!w) return '';
+  const full = Number(opts.volts) > 0 ? Number(opts.volts) : 5;
+  const lab = typeof opts.label === 'function' && a !== undefined ? String(opts.label(a) ?? '') : '';
+  const Pin = /GPIO|Relay/.test(lab) ? lab : `Pin ${a}`;
+  const pinOf = p => { const l = typeof opts.label === 'function' && p !== undefined ? String(opts.label(p) ?? '') : ''; return /GPIO|Relay/.test(l) ? l : `pin ${p}`; };
   switch (w) {
     case 'HELLO': return dir === 'out' ? 'Hello: who are you?' : `Hello back: this board is "${parts.slice(1).join(' ')}".`;
     case 'PING': return 'Are you there? (every 2 seconds; keeps the outputs on)';
     case 'SYNC': return dir === 'out' ? 'Lost-line check: how many lines did you get?' : `Lost-line check: the board got ${parts[2] ?? '?'} lines.`;
-    case 'DO': return `Pin ${a} ${b === '1' ? 'ON' : 'OFF'}${dir === 'in' ? ' (the board says it is done)' : ''}.`;
-    case 'PWM': return NUM(b) ? `Pin ${a} power ${Math.round(+b / 255 * 100)} % (${b} of 255).` : `PWM pin ${a}.`;
+    case 'DO': return `${Pin} ${b === '1' ? 'ON' : 'OFF'}${dir === 'in' ? ' (the board says it is done)' : ''}.`;
+    case 'PWM': return NUM(b) ? `${Pin} power ${Math.round(+b / 255 * 100)} % (${b} of 255).` : `PWM pin ${a}.`;
     case 'AO': return NUM(b) ? `Analog output pin ${a}: ${(+b / 10).toFixed(1)} % (${(+b / 100).toFixed(2)} V on a 0-10 V output).` : `Analog output pin ${a}.`;
-    case 'DI': return `Input pin ${a} reads ${b === '1' ? 'ON (1)' : 'OFF (0)'}.`;
-    case 'A': return NUM(b) ? `Analog input A${a} reads ${b} of 1023 (about ${(+b / 1023 * 5).toFixed(2)} V).` : `Analog input A${a}.`;
+    case 'DI': return `Input ${Pin.replace(/^Pin/, 'pin')} reads ${b === '1' ? 'ON (1)' : 'OFF (0)'}.`;
+    case 'A': return NUM(b) ? `Analog input A${a} reads ${b} of 1023 (about ${(+b / 1023 * full).toFixed(2)} V).` : `Analog input A${a}.`;
     case 'ADS': return NUM(b) ? `ADS1115 channel ${a} reads ${b} (about ${(+b / 32767 * 6.144).toFixed(3)} V).` : `ADS1115 channel ${a}.`;
     case 'RTD': return /nan/i.test(b) ? `PT100 / PT1000 probe on pin ${a}: FAULT (not working).` : `PT100 / PT1000 probe on pin ${a} reads ${b}.`;
     case 'TC': return /nan/i.test(b) ? `Thermocouple on pin ${a}: FAULT (open or shorted).` : `Thermocouple on pin ${a}: ${b} °C.`;
@@ -119,9 +125,9 @@ export function explainLine(line, dir = 'in') {
     case 'CFG': {
       const k = (a ?? '').toUpperCase(), c = BOARD_COMMANDS.find(x => x[0] === 'CFG ' + k);
       if (k === 'BOARD') return `You are a ${b} (the Interface's Board).`;
-      if (k === 'INV') return `Pin ${b}: ON drives it ${parts[3] === '1' ? 'LOW (Active Low)' : 'HIGH'}.`;
-      if (k === 'OW') return `OneWire probes on pin ${b}${parts[3] ? `, ${parts[3]}-bit readings` : ''}.`;
-      if (k === 'HX') return `Load-cell (HX711) board: DT on pin ${b}, SCK on pin ${parts[3]}.`;
+      if (k === 'INV') return `${pinOf(b).replace(/^pin/, 'Pin')}: ON drives it ${parts[3] === '1' ? 'LOW (Active Low)' : 'HIGH'}.`;
+      if (k === 'OW') return `OneWire probes on ${pinOf(b)}${parts[3] ? `, ${parts[3]}-bit readings` : ''}.`;
+      if (k === 'HX') return `Load-cell (HX711) board: DT on ${pinOf(b)}, SCK on ${pinOf(parts[3])}.`;
       if (k === 'TIME') return NUM(b) ? `The time is ${new Date(+b * 1000).toISOString().replace('T', ' ').slice(0, 16)} UTC (for the fermentation log).` : 'The time, for the fermentation log.';
       if (k === 'ADS') return 'An ADS1115 analog board on the I2C pins.';
       if (k === 'WD') return `Lost link delay: all outputs OFF after ${b} seconds without the Brain.`;

@@ -97,5 +97,24 @@ await import('./alarmoutputs.test.js');
   assert.equal(hideWifiPass('WIFI OK 192.168.1.6'), 'WIFI OK 192.168.1.6', 'the answer is untouched');
   const hw = fs.readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8');
   assert.match(hw, /if \(dir !== 'in'\) line = hideWifiPass\(line\);/, 'Board Talk and the Log keep the password hidden');
+  { const { BOARD_INFO } = await import('../public/boards.js'); const o = { volts: 3.3, label: BOARD_INFO.esp32.label };
+    assert.match(explainLine('CFG OW 4 12', 'out', o), /OneWire probes on GPIO\u00a04/); assert.match(explainLine('CFG INV 13 1', 'out', o), /^GPIO\u00a013: ON drives it LOW/);
+    assert.match(explainLine('CFG INV 13 1', 'out'), /^Pin 13:/); }
   console.log('Board Talk words for every firmware line ok');
+}
+
+// Board Talk on a 3.3 V board (Fritz's ESP32, 2027-01-02: "172 of 1023 (about 0.84 V)" used the 5 V scale) and GPIO names (Rule 2.91)
+{
+  const { BOARD_INFO } = await import('../public/boards.js');
+  const o = b => ({ volts: BOARD_INFO[b].volts, label: BOARD_INFO[b].label });
+  assert.match(explainLine('A 4 172', 'in', o('esp32')), /about 0\.55 V/, 'an ESP32 reads 0-1023 as 0-3.3 V');
+  for (const b of ['grandCentral', 'featherM0', 'esp8266']) assert.match(explainLine('A 4 172', 'in', o(b)), /about 0\.55 V/, b + ' is a 3.3 V board');
+  assert.match(explainLine('A 4 172', 'in', o('mega')), /about 0\.84 V/, 'a Mega stays 5 V');
+  assert.match(explainLine('A 4 172'), /about 0\.84 V/, 'no board: 5 V as before');
+  assert.equal(explainLine('DO 13 1', 'in', o('esp32')), 'GPIO\u00a013 ON (the board says it is done).');
+  assert.equal(explainLine('DO 13 1', 'in', o('mega')), 'Pin 13 ON (the board says it is done).');
+  assert.match(explainLine('DI 4 1', 'in', o('esp32')), /^Input GPIO\u00a04 reads ON/);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(app.split("explainLine(l.line, l.dir === 'in' ? 'in' : 'out', talkOpts(name))").length, 3, 'both Board Talk lists pass the board');
+  console.log('Board Talk 3.3 V and GPIO words ok');
 }
