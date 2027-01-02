@@ -103,7 +103,7 @@ import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appli
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
+import { POT_STOVES, isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSpread, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -10881,7 +10881,10 @@ async function buildBrewery(a, how) {
     else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, (buildWs() || toBuild())?.name || w.workspace); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
-  for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
+  for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'], bh = vesselBoxClean(a[tg + 'Box'])?.heat;
+    // 10. How Heated changed on the box (2027-01-01): a Stove Top picked there is that stove, by hand; anything else there takes the stove away
+    if (POT_STOVES.includes(bh) && bh !== heat) { manualCtl(tg, (POT_HEAT.find(([k]) => k === bh)?.[1] || 'Stove Top'), null, false, STOVE_PICS[bh]); continue; }
+    if (bh && POT_STOVES.includes(heat) && !POT_STOVES.includes(bh)) continue;
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat), STOVE_PICS[heat] || null); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
@@ -15440,6 +15443,12 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (openings.sparge) potSpargeBuild(g, w);
     if (w.steam && w.steam !== 'none') potSteamBuild(g, w);
     if (w.sight !== 'none') potSightGlass(g, w);
+    // a Stove Top (OakBarn Brewery, 2027-01-01, his Build a Vessel picture: "stove top gas and electric?"): the stove right under the pot, a
+    // Manual control with its Off and On pictures, as the Interview's One Pot builds it (the Interview's Build all puts its own, quiet)
+    if (!quiet && STOVE_PICS[w.heat]) { const sw = Math.max(60, Math.round((+g.w || 200) * STOVE_WIDER)), sh = Math.round(sw * STOVE_ASPECT), st = STOVE_PICS[w.heat];
+      const e = { type: 'switch', label: `${g.label || g.name} ${POT_HEAT.find(([k]) => k === w.heat)?.[1] || 'Stove Top'}`, workspace: g.workspace, confirmation: true,
+        imageOff: st.off, imageOn: st.on, w: sw, h: sh, x: Math.round((+g.x || 0) + ((+g.w || sw) - sw) / 2), y: Math.round((+g.y || 0) + (+g.h || 0)), hideValue: true, hideName: true, stoveTop: true };
+      e.name = widgetSuggestion(e); autoNamed.add(e); stackNew(e); draft.elements.push(e); }
     // built by hand where other vessels are already drawn smaller (Save and Build all): the same size as they are, bundled
     if (!quiet) { const was = new Set(keep.graphics.map(x => x.id)), wasE = new Set(keep.elements.map(e => e.name));
       vesselLikeOthers(g, [...draft.graphics.filter(x => !was.has(x.id) && x !== g), ...draft.elements.filter(e => !wasE.has(e.name))]); }
@@ -23670,9 +23679,9 @@ function renderDevices() {
       await api('PUT', '/ui/layout', { devices: S.config.devices.map(x => x.name === d.name ? (({ realConnection, ...rest }) => ({ ...rest, connection: realConnection }))(x) : x) }); await load();
     }) }, 'Use real hardware') : '';
     const cfg = S.config.devices.find(x => x.name === d.name);
-    // a saved Interface's ID never changes, not even by an Admin (OakBarn Brewery, 2026-11-15, Rule 3.2)
+    // a saved Interface's ID is changed only by an Admin, in ⚙ Change (Rule 3.2 CHANGED 2026-12-28); the box here is read only
     // a Schema saved before IDs were kept shows the ID its Devices are named with (ifaceIdOf), not an empty box (OakBarn Brewery, 2026-11-17)
-    const idBox = h('input', { class: 'ifaceId', value: cfg?.id || ifaceIdOf(d.name), size: 6, maxlength: 4, readonly: true, title: 'Interface ID: it starts the suggested name of each Device on this Interface (MB_25_...). Once saved it never changes, not even by an Admin. To use another ID, make a new Interface.' });
+    const idBox = h('input', { class: 'ifaceId', value: cfg?.id || ifaceIdOf(d.name), size: 6, maxlength: 4, readonly: true, title: 'Interface ID: it starts the suggested name of each Device on this Interface (MB_25_...). Once saved, only an Admin can change it, in ⚙ Change.' });
     // board and connection rating (public/links.js): USB best; a heating Device on a WiFi link is flagged
     const boardSel = h('select', { disabled: !can('admin'), title: 'The board, for the connection rating', onchange: guard(async ev => {
       await api('PUT', '/ui/layout', { devices: S.config.devices.map(x => x.name === d.name ? { ...x, board: ev.target.value } : x) }); await load();
@@ -24083,7 +24092,7 @@ async function testComm(name) {
     for (const l of r.lines) {
       if (/^PING$/i.test(l.line)) continue;
       lines.append(h('div', { class: 'btRow bt-' + l.dir }, h('span', { class: 'btArrow' }, { out: '→', in: '←', note: '!' }[l.dir] ?? ''), h('code', {}, l.line),
-        l.dir === 'note' ? '' : h('span', { class: 'btWords' }, explainLine(l.line, l.dir === 'in' ? 'in' : 'out'))));
+        l.dir === 'note' ? '' : h('span', { class: 'btWords' }, explainLine(l.line, l.dir === 'in' ? 'in' : 'out', talkOpts(name)))));
       if (wait && l.dir === 'in' && /^HELLO\b/i.test(l.line)) { clearTimeout(wait); wait = null; result.className = 'tcResult ok'; result.textContent = `✔ The board answered: ${explainLine(l.line, 'in')}`; }
     }
     while (lines.childElementCount > 60) lines.firstChild.remove();
@@ -24108,6 +24117,8 @@ async function testComm(name) {
   d.addEventListener('close', () => { clearInterval(timer); clearTimeout(wait); d.remove(); });
   document.body.append(d); d.showModal(); pull(); timer = setInterval(pull, 1000);
 }
+// the board's analog full scale and Port names for Board Talk's plain words (a 3.3 V board reads 0-1023 as 0-3.3 V; an ESP32 says GPIO 13)
+const talkOpts = name => { const b = BOARD_INFO[boardOf(S.config.devices.find(d => d.name === name))] || {}; return { volts: b.volts, label: b.label }; };
 // Board Talk (Rule 6.27): a window with every line to (→) and from (←) a board, each in plain words; a box to send a line; Pause
 function boardTalk(name) {
   let after = 0, timer = null, hidePing = true;
@@ -24120,7 +24131,7 @@ function boardTalk(name) {
     const arrow = { out: '→', in: '←', held: '⏸', note: '!' }[l.dir] ?? '';
     return h('div', { class: 'btRow bt-' + l.dir, title: l.dir === 'out' ? 'Sent by the Brain to the board' : l.dir === 'in' ? 'Sent by the board to the Brain' : l.dir === 'held' ? 'Not sent: communications are paused' : '' },
       h('span', { class: 'btTime' }, new Date(l.t).toLocaleTimeString()), h('span', { class: 'btArrow' }, arrow), h('code', {}, l.line),
-      l.dir === 'note' ? '' : h('span', { class: 'btWords' }, explainLine(l.line, l.dir === 'in' ? 'in' : 'out')));
+      l.dir === 'note' ? '' : h('span', { class: 'btWords' }, explainLine(l.line, l.dir === 'in' ? 'in' : 'out', talkOpts(name))));
   };
   const pull = async () => {
     let r; try { r = await api('GET', `/ui/boardtalk?name=${encodeURIComponent(name)}&after=${after}`); } catch (e) { state.textContent = e.message; return; }
@@ -24526,7 +24537,9 @@ async function watchFwLoad(w, win) {
   const waitWords = h('p', {}), startBtn = h('button', { type: 'button', class: 'primary', disabled: true, title: 'Writes the firmware now. Answer any question about the new drive first.', onclick: guard(async () => { await api('POST', '/ui/firmware/start'); startBtn.disabled = true; }) }, '▶ Start the load');
   const stopBtn = h('button', { type: 'button', title: 'Stops now. Nothing has been written to the board.', onclick: guard(async () => { await api('POST', '/ui/firmware/stop'); }) }, '⏹ Stop');
   const waitBox = h('div', { class: 'fwWait hidden' }, waitWords, h('p', {}, startBtn, ' ', stopBtn));
-  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('div', { class: 'fwWatch' }, h('p', {}, bar, ' ', pc), ...note, waitBox, after, h('div', { class: 'fwStepsHead' }, h('b', {}, 'Steps'), ' ', copyBtn), log)); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
+  // an ESP32 that did not go into its loading mode by itself: Skynet asks for the BOOT button, big and red, while it waits (2027-01-02)
+  const holdBoot = h('p', { class: 'bad fwHoldBoot hidden' });
+  const watching = layerDialog('⚡ Loading the firmware', body => { body.append(h('div', { class: 'fwWatch' }, h('p', {}, bar, ' ', pc), ...note, holdBoot, waitBox, after, h('div', { class: 'fwStepsHead' }, h('b', {}, 'Steps'), ' ', copyBtn), log)); closeIt = () => body.closest('dialog')?.querySelector('.miniHead button')?.click(); }, false, { view: true });
   for (;;) {
     await new Promise(res => setTimeout(res, 700));
     try { job = (await api('GET', '/ui/firmware')).job; } catch { continue; }
@@ -24539,6 +24552,8 @@ async function watchFwLoad(w, win) {
         : `Double-press the small RESET button on the board. ${w.board === 'grandCentral' ? 'The larger light near the RESET button turns solid green, and the small red light fades in and out.' : 'Its red light fades in and out.'} Skynet finds the board by itself, then ▶ Start the load is ready.`;
     }
     bar.value = job.percent; pc.textContent = `${job.percent} %`;
+    const hold = job.running && !(job.percent > 0) && job.lines.some(l => /Hold the BOOT button on the board down now/.test(l));
+    holdBoot.classList.toggle('hidden', !hold); holdBoot.textContent = hold ? '⚠ Hold the BOOT button on the board down now, and keep holding it until the percent starts to move.' : '';
     log.textContent = job.lines.filter(l => !/^(\S+ )?Writing at 0x/.test(l)).slice(-60).join('\n'); log.scrollTop = log.scrollHeight;      // every step with its time: one picture shows where it stops
     if (!job.running) break;
   }
@@ -24551,8 +24566,10 @@ async function watchFwLoad(w, win) {
   const name = String(r.hello ?? '').split(' ')[0] || BOARD_INFO[w.board]?.name || 'ESP32';
   const untested = fwUntestedWords(w.board);
   after.replaceChildren(
-    h('p', { class: 'good' }, `✔ Done. ${name} runs the Skynet firmware ${r.version}.`),
-    h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : /^ETHIP FAIL/.test(r.eth) ? `Ethernet: ${r.eth.replace(/^ETHIP FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.'),
+    // the board did not answer after the load: the firmware is on it, but it is not running yet (2027-01-02)
+    ...(r.noAnswer ? [h('p', { class: 'bad fwNoAnswer' }, `⚠ The Skynet firmware ${r.version} is written and checked, but the board has not answered yet. Let go of the BOOT button, then press the EN (or RST) button on the board once, or unplug its USB cable and plug it back in: it starts with the Skynet firmware.${w.ssid ? ' Its WiFi was not set: load it again with the WiFi name to join WiFi.' : ''}`)]
+      : [h('p', { class: 'good' }, `✔ Done. ${name} runs the Skynet firmware ${r.version}.`)]),
+    ...(r.noAnswer ? [] : [h('p', {}, r.net ? `Its address: ${r.net} (${via === 'ethernet' ? 'Ethernet' : 'WiFi'}).` : /^WIFI FAIL/.test(r.wifi) ? `WiFi: ${r.wifi.replace(/^WIFI FAIL\s*/, '')}. It works over USB now.` : /^ETHIP FAIL/.test(r.eth) ? `Ethernet: ${r.eth.replace(/^ETHIP FAIL\s*/, '')}. It works over USB now.` : 'No network: it works over USB.')]),
     ...(untested ? [h('p', { class: 'bad' }, '⚠ ' + untested)] : []),
     ...fwDoneChoices(w, r, via, name, win, closeIt, watching));
 }
@@ -26542,6 +26559,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               for (const [pk, f] of Object.entries(BOX_HEATER_OF)) if (pt[pk] && isHeaterPlace(work[f]) && work[f] !== pt[pk] && !spotTakenBy(pt, work[f], pk)) { pt[pk] = work[f]; ch = true; }
               if (ch) a[v + 'Parts'] = pt; }
             placeLock(box);
+            // 10. How Heated on a Stove Top: the pot stands on that stove in its pictures; another pick takes the stove away (2027-01-01)
+            if (POT_STOVES.includes(work.heat)) work.base = work.heat; else if (POT_STOVES.includes(work.base)) work.base = '';
             if (work.steam && work.steam !== 'none' && work.steamFit) a[v + 'SteamValve'] = work.steamFit;      // the Manual Valves page's Steam row too, like a clone
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';
             a[v + 'Label'] = String(work.label ?? '');
