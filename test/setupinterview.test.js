@@ -2523,3 +2523,18 @@ console.log('5.7 one pot ok');
   assert.match(app, /if \(\['hose', 'hosePump'\]\.includes\(a\.mfPick\) && vMade\.length\)/);
 }
 console.log('5.8 hose choices ok');
+// Stove Tops on 10. How Heated, any vessel (OakBarn Brewery, 2027-01-01, his Build a Vessel picture: "stove top gas and electric?"), and a
+// vessel box's Units and Tab It Goes On show the ⛔ only on hover (Rule 18.46; "why are so many do not enter?")
+{ const m = await import('../public/setupinterview.js'), vp = await import('../public/vesselpot.js'), fsx = (await import('node:fs'));
+  const app = fsx.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8'), css = fsx.readFileSync(new URL('../public/style.css', import.meta.url), 'utf8');
+  assert.deepEqual(vp.POT_HEAT.map(([k]) => k), ['element', 'gas', 'electricstove', 'gasstove', 'none'], '10. How Heated has both Stove Tops');
+  for (const st of ['electricstove', 'gasstove']) { const w = m.interviewPot({ v1Use: 'bk', v1Heat: st }, 'v1');
+    assert.equal(w.heat, st, 'a Stove Top on How is it heated? is the Stove Top on the box'); assert.equal(w.base, st, 'the pot stands on that stove'); }
+  { const w = m.interviewPot({ v1Use: 'bk', v1Heat: 'noheat', v1Box: { heat: 'electricstove' } }, 'v1'); assert.equal(w.base, 'electricstove', 'picked on the box: on the stove'); }
+  { const w = m.interviewPot({ v1Use: 'bk', v1Heat: 'gasstove', v1Box: { heat: 'none' } }, 'v1'); assert.equal(w.base, '', 'Not heated on the box: no stove'); }
+  assert.equal(m.interviewPot({ vesselCount: '1', vesselHeat: 'electricstove' }, 'vessel').heat, 'electricstove', 'a One Pot on a stove too');
+  assert.match(app, /if \(!quiet && STOVE_PICS\[w\.heat\]\)/, 'Build a Vessel puts the stove under the pot');
+  assert.match(app, /if \(POT_STOVES\.includes\(bh\) && bh !== heat\) \{ manualCtl\(/, 'Save and Build all: the box\'s Stove Top');
+  assert.match(css, /\.ivVesselBox input:disabled:is\(\[data-k="_ivUnits"\], \[data-k="_ivTab"\]\):not\(:hover\) \{ --dne: 0 0; \}/, 'Units and Tab: ⛔ on hover only');
+}
+console.log('stove tops on the vessel box ok');

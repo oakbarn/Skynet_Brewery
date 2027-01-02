@@ -103,7 +103,7 @@ import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appli
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
+import { POT_STOVES, isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSpread, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -2841,14 +2841,46 @@ function majorityWidth(pipes) {      // by pipe size, not how big a pipe is draw
 }
 // A fitting takes the size most of the pipes and hoses joined to it have (Rule 5.36; the Default pipe size when nothing is joined yet).
 // It is 5 x that pipe thickness, which makes its drawn arms exactly as thick as the pipe.
+// A valve on a vessel is drawn in proportion to the vessel on a normal Tab (Rule 5.29; OakBarn Brewery, 2027-01-02: "it was enlarged as
+// normal on the build tab. On a normal tab it needs to be proportional"; a Spigot on the Brew House drawn as big as its pot): a Manual Valve
+// joined IP to IP on a vessel's opening, or a Spigot standing on a vessel (a pot with no outlet has no IP to join it to), takes the size
+// of the vessel's own valves (vk), or 30% of its pipe size when the vessel has none (the Rule's normal Tab size). Full size on the Build Tab.
+// Returns { vk, mine, at }: its vk, its end joined on the vessel and that IP's spot (none for a Spigot only standing on it), or null.
+const ON_VESSEL_VK = 0.3;
+const isSpigot = g => isMv(g) && (g.spigot || /^spigot_\d+$/.test(String(g.label || '')));
+const vesselVk = (v, g) => { const grp = [...vesselGroup(v)], o = grp.find(o => o !== g && isMv(o) && +o.vk > 0 && +o.vk < 1) || grp.find(o => o !== g && !isEl(o) && +o.vk > 0 && +o.vk < 1); return o ? +o.vk : +g.vk > 0 && +g.vk < 1 ? +g.vk : ON_VESSEL_VK; };      // none of its own: the Spigot's own (it scales with a resize, below), else 30%
+function mvOnVessel(g) {
+  if (!isMv(g) || isTapMv(g) || !draft || g.chainOf) return null;      // a piece of the vessel's own chain is sized with the vessel
+  const mine = new Set(eqPorts(g).map(q => q.id));
+  for (const p of draft.graphics) {
+    if (p.kind !== 'pipe' || !p.direct || p.workspace !== g.workspace || !(mine.has(p.from) || mine.has(p.to)) || (Array.isArray(p.gap) && (p.gap[0] || p.gap[1]))) continue;
+    const my = mine.has(p.from) ? p.from : p.to, other = my === p.from ? p.to : p.from;
+    const ip = draft.graphics.find(x => x.id === other && x.kind === 'ip' && x.port && x.attachTo), v = ip && draft.graphics.find(x => x.id === ip.attachTo);
+    if (!v || v.kind !== 'vessel' || isUnit(v)) continue;
+    return { vk: vesselVk(v, g), mine: my, at: ipPoint(other, g.workspace) };
+  }
+  if (!isSpigot(g)) return null;
+  // a Spigot standing on a vessel: its middle inside the vessel's box
+  const [cx, cy] = [(+g.x || 0) + (+g.w || 0) / 2, (+g.y || 0) + (+g.h || 0) / 2];
+  const v = draft.graphics.find(x => x.kind === 'vessel' && !isUnit(x) && x.workspace === g.workspace && cx >= (+x.x || 0) && cx <= (+x.x || 0) + (+x.w || 0) && cy >= (+x.y || 0) && cy <= (+x.y || 0) + (+x.h || 0));
+  return v ? { vk: vesselVk(v, g), mine: null, at: null } : null;
+}
 function sizeFitting(g) {
   if (!autoSized(g)) return;
+  const onV = mvOnVessel(g); if (onV) g.vk = onV.vk;      // a valve on a vessel: in proportion to it on a normal Tab (Rule 5.29)
+  const ends0 = onV ? mvEnds(g).map(q => q.c) : null;
   const on = [g.id, ...(isMv(g) ? eqPorts(g).map(q => q.id) : [])].flatMap(id => pipesOn(id, g.workspace));     // a Manual Valve: the pipes on its two ends
   let S = (5 * majorityWidth(on) || 5 * defaultWidth(g.workspace, g)) * vkOf(g); const [cx, cy] = ipCenter(g);      // no pipe on it: the Default pipe size
   // a Manual Valve with a length (a side view): as long, end to end, as every other valve, check valve and flow meter (inlineLen)
   if (isMv(g) && !isTapMv(g)) { const e = mvEnds(g), span = e.length === 2 && +g.w > 0 ? Math.hypot(e[0].c[0] - e[1].c[0], e[0].c[1] - e[1].c[1]) / g.w : 0;
     if (span > 0.4) S = inlineLen(S / 5) / span; }
   g.w = g.h = S; g.x = cx - S / 2; g.y = cy - S / 2;
+  // its joined end stays right on the vessel's IP as it takes its size
+  const end = onV?.at && mvEnds(g).find(q => q.id === onV.mine); if (end) { g.x += onV.at[0] - end.c[0]; g.y += onV.at[1] - end.c[1]; }
+  // a pipe or hose on its other end follows that end, so a hose on a Spigot's spout stays on it (2027-01-02: the hose stood apart below it)
+  if (ends0) mvEnds(g).forEach((q, i) => { if (Math.hypot(q.c[0] - ends0[i][0], q.c[1] - ends0[i][1]) < 0.5) return;
+    for (const p of draft.graphics) { if (p.kind !== 'pipe' || p.direct || p.workspace !== g.workspace || !Array.isArray(p.points) || p.points.length < 2) continue;
+      const k = p.from === q.id ? 0 : p.to === q.id ? p.points.length - 1 : -1; if (k >= 0) p.points[k] = [Math.round(q.c[0]), Math.round(q.c[1]), ...p.points[k].slice(2)]; } });
 }
 // Skynet gives every pipe, hose, fitting and IP widget a fixed name (Fritz: Pipe_1, Pipe_2, Elbow_1 ...). It is shown in
 // its settings and in the IP lists but cannot be typed over; the Label stays free text. Vessels keep the names users give them.
@@ -10849,7 +10881,10 @@ async function buildBrewery(a, how) {
     else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, (buildWs() || toBuild())?.name || w.workspace); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
-  for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
+  for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'], bh = vesselBoxClean(a[tg + 'Box'])?.heat;
+    // 10. How Heated changed on the box (2027-01-01): a Stove Top picked there is that stove, by hand; anything else there takes the stove away
+    if (POT_STOVES.includes(bh) && bh !== heat) { manualCtl(tg, (POT_HEAT.find(([k]) => k === bh)?.[1] || 'Stove Top'), null, false, STOVE_PICS[bh]); continue; }
+    if (bh && POT_STOVES.includes(heat) && !POT_STOVES.includes(bh)) continue;
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat), STOVE_PICS[heat] || null); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
@@ -15280,7 +15315,9 @@ document.addEventListener('input', ev => {
 function applyVesselSize(g, w, hh) {
   w = Math.round(+w); hh = Math.round(+hh); if (!(w > 0 && hh > 0) || (w === +g.w && hh === +g.h)) return 0;
   let n = 0;
-  if (!g.freeSize) n = scaleVesselGroup(g, w !== +g.w ? w / (+g.w || w) : hh / (+g.h || hh));
+  // a Spigot standing on it goes with it, in proportion, as the vessel's own valves do (Rule 5.29)
+  const spigots = draft.graphics.filter(x => isSpigot(x) && x.workspace === g.workspace && !mvOnVessel(x)?.mine && (() => { const cx = (+x.x || 0) + (+x.w || 0) / 2, cy = (+x.y || 0) + (+x.h || 0) / 2; return cx >= +g.x && cx <= +g.x + +g.w && cy >= +g.y && cy <= +g.y + +g.h; })());
+  if (!g.freeSize) n = scaleVesselGroup(g, w !== +g.w ? w / (+g.w || w) : hh / (+g.h || hh), spigots);
   else { Object.assign(g, { w: Math.max(20, w), h: Math.max(16, hh) }); placeUnitParts(g); }
   // then out from it, each valve, fitting and chain piece goes back right on the IP it is joined to (reseatJoins), so no join comes apart
   // (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart")
@@ -15406,6 +15443,12 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (openings.sparge) potSpargeBuild(g, w);
     if (w.steam && w.steam !== 'none') potSteamBuild(g, w);
     if (w.sight !== 'none') potSightGlass(g, w);
+    // a Stove Top (OakBarn Brewery, 2027-01-01, his Build a Vessel picture: "stove top gas and electric?"): the stove right under the pot, a
+    // Manual control with its Off and On pictures, as the Interview's One Pot builds it (the Interview's Build all puts its own, quiet)
+    if (!quiet && STOVE_PICS[w.heat]) { const sw = Math.max(60, Math.round((+g.w || 200) * STOVE_WIDER)), sh = Math.round(sw * STOVE_ASPECT), st = STOVE_PICS[w.heat];
+      const e = { type: 'switch', label: `${g.label || g.name} ${POT_HEAT.find(([k]) => k === w.heat)?.[1] || 'Stove Top'}`, workspace: g.workspace, confirmation: true,
+        imageOff: st.off, imageOn: st.on, w: sw, h: sh, x: Math.round((+g.x || 0) + ((+g.w || sw) - sw) / 2), y: Math.round((+g.y || 0) + (+g.h || 0)), hideValue: true, hideName: true, stoveTop: true };
+      e.name = widgetSuggestion(e); autoNamed.add(e); stackNew(e); draft.elements.push(e); }
     // built by hand where other vessels are already drawn smaller (Save and Build all): the same size as they are, bundled
     if (!quiet) { const was = new Set(keep.graphics.map(x => x.id)), wasE = new Set(keep.elements.map(e => e.name));
       vesselLikeOthers(g, [...draft.graphics.filter(x => !was.has(x.id) && x !== g), ...draft.elements.filter(e => !wasE.has(e.name))]); }
@@ -16267,7 +16310,7 @@ function addIpFit(fit, kind, more = null) {      // more: set on it (the picture
   // a new Manual Valve starts as the Manual Ball Valve with its handle (OakBarn Brewery, 2026-12-30: "the original default should be the
   // valve with a handle"; Rule 5.15); the plain drawn valve stays in its Picture list
   if (fit === 'manualValve' && !kind) g.image = MF_MANUAL_PIC;
-  if (kind === 'spigot') { g.image = SPIGOT_PIC; g.label = spigotLabel(draft.graphics); }      // the Spigot (Rule 5.56)
+  if (kind === 'spigot') { g.image = SPIGOT_PIC; g.label = spigotLabel(draft.graphics); g.spigot = true; }      // the Spigot (Rule 5.56)
   if (more) Object.assign(g, more);
   draft.graphics.push(g); giveName(g, draft.graphics); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
 }
@@ -26516,6 +26559,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               for (const [pk, f] of Object.entries(BOX_HEATER_OF)) if (pt[pk] && isHeaterPlace(work[f]) && work[f] !== pt[pk] && !spotTakenBy(pt, work[f], pk)) { pt[pk] = work[f]; ch = true; }
               if (ch) a[v + 'Parts'] = pt; }
             placeLock(box);
+            // 10. How Heated on a Stove Top: the pot stands on that stove in its pictures; another pick takes the stove away (2027-01-01)
+            if (POT_STOVES.includes(work.heat)) work.base = work.heat; else if (POT_STOVES.includes(work.base)) work.base = '';
             if (work.steam && work.steam !== 'none' && work.steamFit) a[v + 'SteamValve'] = work.steamFit;      // the Manual Valves page's Steam row too, like a clone
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';
             a[v + 'Label'] = String(work.label ?? '');
@@ -31924,6 +31969,7 @@ function reseatChains(wsn) {
 }
 function sizeToPipes(wsn) {
   if (!draft) return;
+  for (const g of draft.graphics.filter(g => g.workspace === wsn && isMv(g) && autoSized(g) && mvOnVessel(g))) sizeFitting(g);      // a valve on a vessel, in proportion to it (Rule 5.29)
   for (const g of draft.graphics.filter(g => g.workspace === wsn && (isPlainUnit(g) || isMf(g) || isInlineFit(g)) && !isCap(g) && autoSized(g))) autoSizeUnit(g);
   for (const e of draft.elements.filter(e => e.workspace === wsn && isProbeTee(e))) {
     // in a chain on a vessel drawn smaller (vk, Rule 5.29): its size was set with the vessel, so it is not sized again here. Sized by the
