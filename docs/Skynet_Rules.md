@@ -5251,6 +5251,7 @@ its Properties like any Manual Valve. Help 2 (and French). The BruControl Import
   Manual Valve joined IP to IP on a vessel's opening, is drawn on a normal Tab at the size of the vessel's own valves, or at 30% of its pipe
   size when the vessel has none. It stays that size through Finish Build, Save layout and a reload. On the Build Tab it is drawn as the
   manifold's valves are. A joined end stays on the vessel's IP, and a hose on its spout stays on the spout.
+  A vessel resized on a normal Tab takes a Spigot standing on it along, smaller or bigger in proportion, as its own valves are.
 
 ## 6. Devices, connections and safety
 

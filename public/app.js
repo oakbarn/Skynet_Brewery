@@ -2848,7 +2848,7 @@ function majorityWidth(pipes) {      // by pipe size, not how big a pipe is draw
 // Returns { vk, mine, at }: its vk, its end joined on the vessel and that IP's spot (none for a Spigot only standing on it), or null.
 const ON_VESSEL_VK = 0.3;
 const isSpigot = g => isMv(g) && (g.spigot || /^spigot_\d+$/.test(String(g.label || '')));
-const vesselVk = (v, g) => { const grp = [...vesselGroup(v)], o = grp.find(o => o !== g && isMv(o) && +o.vk > 0 && +o.vk < 1) || grp.find(o => o !== g && !isEl(o) && +o.vk > 0 && +o.vk < 1); return o ? +o.vk : ON_VESSEL_VK; };
+const vesselVk = (v, g) => { const grp = [...vesselGroup(v)], o = grp.find(o => o !== g && isMv(o) && +o.vk > 0 && +o.vk < 1) || grp.find(o => o !== g && !isEl(o) && +o.vk > 0 && +o.vk < 1); return o ? +o.vk : +g.vk > 0 && +g.vk < 1 ? +g.vk : ON_VESSEL_VK; };      // none of its own: the Spigot's own (it scales with a resize, below), else 30%
 function mvOnVessel(g) {
   if (!isMv(g) || isTapMv(g) || !draft || g.chainOf) return null;      // a piece of the vessel's own chain is sized with the vessel
   const mine = new Set(eqPorts(g).map(q => q.id));
@@ -15312,7 +15312,9 @@ document.addEventListener('input', ev => {
 function applyVesselSize(g, w, hh) {
   w = Math.round(+w); hh = Math.round(+hh); if (!(w > 0 && hh > 0) || (w === +g.w && hh === +g.h)) return 0;
   let n = 0;
-  if (!g.freeSize) n = scaleVesselGroup(g, w !== +g.w ? w / (+g.w || w) : hh / (+g.h || hh));
+  // a Spigot standing on it goes with it, in proportion, as the vessel's own valves do (Rule 5.29)
+  const spigots = draft.graphics.filter(x => isSpigot(x) && x.workspace === g.workspace && !mvOnVessel(x)?.mine && (() => { const cx = (+x.x || 0) + (+x.w || 0) / 2, cy = (+x.y || 0) + (+x.h || 0) / 2; return cx >= +g.x && cx <= +g.x + +g.w && cy >= +g.y && cy <= +g.y + +g.h; })());
+  if (!g.freeSize) n = scaleVesselGroup(g, w !== +g.w ? w / (+g.w || w) : hh / (+g.h || hh), spigots);
   else { Object.assign(g, { w: Math.max(20, w), h: Math.max(16, hh) }); placeUnitParts(g); }
   // then out from it, each valve, fitting and chain piece goes back right on the IP it is joined to (reseatJoins), so no join comes apart
   // (OakBarn Brewery, 2026-12-26: "looks like the sparge arm came apart")

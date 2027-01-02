@@ -9,7 +9,9 @@ assert.ok(fn.length > 100, 'mvOnVessel and sizeFitting are there');
 assert.match(fn, /if \(!isMv\(g\) \|\| isTapMv\(g\) \|\| !draft \|\| g\.chainOf\) return null;/, 'Manual Valves only; the vessel\'s own chain is sized with it');
 assert.match(fn, /p\.kind !== 'pipe' \|\| !p\.direct/, 'joined IP to IP');
 assert.match(fn, /v\.kind !== 'vessel' \|\| isUnit\(v\)/, 'on a vessel, not a pipe fitting');
-assert.match(fn, /return o \? \+o\.vk : ON_VESSEL_VK;/, "the vessel's own valves' size, else the Rule's 30%");
+assert.match(fn, /return o \? \+o\.vk : \+g\.vk > 0 && \+g\.vk < 1 \? \+g\.vk : ON_VESSEL_VK;/, "the vessel's own valves' size, else its own (scaled with the vessel), else the Rule's 30%");
+// a vessel resized on a normal Tab takes a Spigot standing on it along, in proportion, as its own valves (scaleVesselGroup's extra)
+assert.match(app, /if \(!g\.freeSize\) n = scaleVesselGroup\(g, w !== \+g\.w \? w \/ \(\+g\.w \|\| w\) : hh \/ \(\+g\.h \|\| hh\), spigots\);/);
 assert.match(fn, /const isSpigot = g => isMv\(g\) && \(g\.spigot \|\| /, 'a Spigot');
 assert.match(fn, /if \(!isSpigot\(g\)\) return null;/, 'only a Spigot counts as on a vessel without a join');
 assert.match(fn, /const onV = mvOnVessel\(g\); if \(onV\) g\.vk = onV\.vk;/, 'sizeFitting takes it');
