@@ -17,7 +17,7 @@
 #include <HX711.h>
 #include <AccelStepper.h>
 
-const char* FIRMWARE = "esp32-1.5";      // 1.5: SYNC (lost-line check) and a 1 KB USB receive buffer; 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors; 1.4: the fermentor hold (CFG HOLD)
+const char* FIRMWARE = "esp32-1.6";      // 1.6: CFG KEEP (forgets an output pin no Device uses any more); 1.5: SYNC (lost-line check) and a 1 KB USB receive buffer; 1.1: the fermentation log (CFG TIME, LOG?, LOG CLEAR); 1.2: GPIO3 on WiFi / Ethernet (CFG U3); 1.3: HX711 scales and stepper motors; 1.4: the fermentor hold (CFG HOLD)
 const uint16_t PORT = 4100, FIND_PORT = 4101;
 // One program, built once for each chip (the Load firmware page picks the files for the chip it finds).
 #if CONFIG_IDF_TARGET_ESP32
@@ -686,6 +686,41 @@ void startSetupMode() {
   Serial.println("ERR no WiFi yet: join the WiFi named Skynet-Setup-" + deviceName.substring(deviceName.length() - 4) + " with a phone to set it");
 }
 
+// CFG KEEP <hex> (2027-01-02, Fritz's ESP32: GPIO 13 stayed HIGH after its Device moved to GPIO 2, because the board still remembered
+// GPIO 13 and its Invert in flash): bit n = GPIO n, every output pin the Brain has a Device on. Every other output the board remembers is
+// forgotten with its Invert, and rests as an input with no pull-up or pull-down, as the chip is at power-up, so nothing wired to it is
+// driven. A pin a held fermentor uses is kept. Answers KEEP <how many were forgotten>.
+bool heldPin(int p) { for (uint8_t i = 0; i < 4; i++) if (holdSet[i] && (holds[i].heat == p || holds[i].cool == p)) return true; return false; }
+bool otherJob(int p) {
+  if (ins & BIT(p)) return true;
+  for (uint8_t i = 0; i < nOw; i++) if (owPin[i] == p) return true;
+  for (uint8_t i = 0; i < nFlow; i++) if (flowPin[i] == p) return true;
+  return false;
+}
+void keepOnly(String hex) {
+  hex.trim();
+  uint64_t keep = 0; int n = hex.length();
+  if (!n) { out("ERR CFG KEEP: no pins"); return; }
+  for (int i = 0; i < n; i++) {
+    char c = hex[n - 1 - i];
+    int d = (c >= '0' && c <= '9') ? c - '0' : (c >= 'a' && c <= 'f') ? c - 'a' + 10 : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : -1;
+    if (d < 0) { out("ERR CFG KEEP: hex digits only"); return; }
+    if (i < 16) keep |= (uint64_t)d << (4 * i);
+  }
+  int gone = 0; bool changed = false;
+  for (int p = 0; p < MAX_GPIO; p++) {
+    if ((keep & BIT(p)) || heldPin(p)) continue;
+    if ((outs | pwms) & BIT(p)) {
+      if (pwms & BIT(p)) analogWrite(p, 0);
+      if (!otherJob(p)) { pinMode(p, INPUT); taken &= ~BIT(p); }
+      outs &= ~BIT(p); pwms &= ~BIT(p); gone++; changed = true;
+    }
+    if (inv & BIT(p)) { inv &= ~BIT(p); changed = true; }
+  }
+  if (changed) remember();
+  out(String("KEEP ") + gone);
+}
+
 // ---- commands ----
 unsigned long lastRx = 0, lastReport = 0, lastFast = 0, lastTemp = 0;
 bool tempRequested = false, watchdogTripped = false;
@@ -699,6 +734,7 @@ void handle(String cmd) {
   lastRx = millis();
   if (watchdogTripped) { watchdogTripped = false; holdStop(); out("ERR watchdog cleared"); }
   if (cmd == "PING") return;
+  if (cmd.startsWith("CFG KEEP ")) { keepOnly(cmd.substring(9)); return; }
   if (cmd.startsWith("SYNC ")) { out("SYNC " + cmd.substring(5) + " " + String(*linesNow - 1)); *linesNow = 0; return; }   // SYNC <n> -> SYNC <n> <lines since the last SYNC>
   if (cmd == "HELLO") { out("HELLO " + deviceName + ' ' + FIRMWARE); out(netText()); reportInputs(); reportFast(); return; }
   if (cmd == "NET") { out(netText()); return; }

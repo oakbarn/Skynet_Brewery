@@ -70,7 +70,7 @@ assert.equal(megaRun(burst.map((_, i) => i * SERIAL_GAP_MS), burst, { buf: 256, 
 }
 // ---- the Brain side: SYNC after every setting burst and every 30 s, a broken line on older firmware resends, a SYNC answer checked
 const hw = fs.readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8');
-assert.match(hw, /this\._holdSend\(dev, true\);\n\s*this\._sync\(dev\);/, 'SYNC follows the settings sent after a connect');
+assert.match(hw, /this\._holdSend\(dev, true\);\n(\s*if \(keepOk\(dev\.hello\)\)[^\n]*\n)?\s*this\._sync\(dev\);/, 'SYNC follows the settings sent after a connect (CFG KEEP, when the firmware has it, is the last setting)');
 assert.match(hw, /SYNC_EVERY_MS\) this\._sync\(d\)/);
 assert.match(hw, /case 'SYNC':/);
 assert.match(hw, /ERR unknown command: SYNC\\b\/\.test\(line\)\) \{ dev\.noSync = true/, 'older firmware: SYNC is not shown as an error');
@@ -84,8 +84,10 @@ for (const [name, src] of [['Skynet_Board', sb], ['ESP32_Skynet', e32]]) {
 }
 assert.match(sb, /Serial\.setRxBufferSize\(1024\)/, 'ESP8266: 1 KB receive buffer');
 assert.match(e32, /Serial\.setRxBufferSize\(1024\);[^\n]*\n#if CONFIG_IDF_TARGET_ESP32\n/, 'ESP32: 1 KB receive buffer before Serial.begin');
-for (const v of ['mega-1.2', 'gc-1.2', 'esp8266-1.2', 'm0-1.2']) assert.ok(sb.includes(`"${v}"`), v);
-assert.ok(e32.includes('"esp32-1.5"'));
+// SYNC came with mega/gc/esp8266/m0-1.2 and esp32-1.5: the firmware is that version or later
+const atLeast = (src, pre, maj, min) => { const m = new RegExp(`"${pre}-(\\d+)\\.(\\d+)"`).exec(src); return !!m && (+m[1] > maj || (+m[1] === maj && +m[2] >= min)); };
+for (const v of ['mega', 'gc', 'esp8266', 'm0']) assert.ok(atLeast(sb, v, 1, 2), v + '-1.2 or later');
+assert.ok(atLeast(e32, 'esp32', 1, 5), 'esp32-1.5 or later');
 const wf = fs.readFileSync(new URL('../.github/workflows/board-firmware.yml', import.meta.url), 'utf8');
 assert.match(wf, /\[ "\$DIR" = mega \] && EXTRA=\(--build-property "compiler\.cpp\.extra_flags=-DSERIAL_RX_BUFFER_SIZE=256"\)/, 'Mega: 256-byte receive buffer');
 // Board Talk has plain words for it
