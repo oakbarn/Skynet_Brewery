@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 // Load firmware (Rule 6.34): the Brain writes the Skynet ESP32 firmware with esptool-js through its USB port, checks every file on the
 // board (MD5), resets it, then sets its board kind and WiFi over the same cable. Tested here against a pretend ESP32: its ROM loader,
 // the loader's stub, its flash, and then the Skynet firmware answering lines.
@@ -5,7 +6,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { EventEmitter } from 'node:events';
-import { firmwareFiles, loadFirmware, wifiLine, NodeSerialPort, FW_CHIPS, fwDir, chipProblem } from '../lib/espflash.js';
+import { firmwareFiles, loadFirmware, wifiLine, NodeSerialPort, FW_CHIPS, fwDir, chipProblem, ESP_HOLD_BOOT, ESP_NO_ANSWER, ESP_ROUNDS, SlowReset } from '../lib/espflash.js';
 import { BOARD_INFO } from '../public/boards.js';
 import { connChoices } from '../public/links.js';
 
@@ -147,4 +148,55 @@ const never = { esp32s2: ['19', '20', '43', '44', '26', '32', '45'], esp32s3: ['
 for (const [b, l] of Object.entries(never)) for (const p of l) assert.ok(!BOARD_INFO[b].pins.includes(p), `${b}: GPIO${p} never offered`);
 assert.deepEqual(Object.values(BOARD_INFO.esp32c3.aGpio), [0, 1, 2, 3, 4], 'C3 analog: ADC1 only (GPIO5 is ADC2)');
 for (const b of Object.keys(never)) assert.ok(!connChoices(b).some(([c]) => c === 'ethernet'), `${b}: no Ethernet choice`);
+// ---- getting into the loading mode (2027-01-02: Fritz's ESP32 on a CP2102 said "Failed to connect with the device" after 4 s) ----
+// DTR and RTS always go together: serialport's set() turns any line it is not given back ON
+{
+  const sets = [];
+  class RecPort extends FakePort { set(o, cb) { sets.push({ ...o }); setImmediate(() => cb?.(null)); } }
+  const p = new NodeSerialPort(RecPort, 'COM7');
+  await p.open({ baudRate: 115200 });
+  await p.setSignals({ dataTerminalReady: false, requestToSend: true });
+  await p.setSignals({ requestToSend: false });        // esptool-js's setRTS(false): DTR must stay off
+  await p.setSignals({ dataTerminalReady: true });     // its setDTR(true): RTS (EN) must stay off, or the board is held in reset
+  assert.deepEqual(sets, [{ dtr: false, rts: true, brk: false }, { dtr: false, rts: false, brk: false }, { dtr: true, rts: false, brk: false }]);
+  await p.close();
+  // the slower reset: EN held, BOOT down before EN is let go, then BOOT let go
+  const seq = []; await new SlowReset({ setSignals: async (d, r) => seq.push([d, r]) }, 5).reset();
+  assert.deepEqual(seq, [[false, true], [true, true], [true, false], [false, false]]);
+}
+// the rounds: esptool-js's resets, a slower reset, then no reset for 20 s while BOOT is held; the last one asks for BOOT plainly
+assert.equal(ESP_ROUNDS.length, 3);
+assert.deepEqual(ESP_ROUNDS.map(r => r.mode), ['default_reset', 'default_reset', 'no_reset']);
+assert.ok(ESP_ROUNDS[1].slow?.length && ESP_ROUNDS[2].holdMs >= 15000);
+assert.equal(ESP_ROUNDS[2].words, ESP_HOLD_BOOT);
+assert.match(ESP_HOLD_BOOT, /Hold the BOOT button/);
+assert.match(ESP_NO_ANSWER, /Hold its BOOT button down, press ⚡ Load again/);
+if (esptool) {
+  // a board whose auto-reset never works: it answers only once BOOT is held, which the person does when asked
+  let held = false;
+  class StubbornPort extends FakePort { packet(p) { if (p[1] === 0x08 && !held) return; super.packet(p); } }
+  const quick = [{ words: 'Connecting to the board', mode: 'default_reset' }, { words: 'slower', mode: 'default_reset', slow: [20] }, { words: ESP_HOLD_BOOT, mode: 'no_reset', holdMs: 15000 }];
+  mode = 'rom'; flash.clear(); wifiSet = null;
+  const said = [];
+  const r = await loadFirmware({ SerialPort: StubbornPort, portPath: 'COM7', board: 'esp32', progress: t => { if (t) { said.push(t); if (t === ESP_HOLD_BOOT) setTimeout(() => { held = true; }, 300); } }, esptool, rounds: quick });
+  assert.ok(said.includes(ESP_HOLD_BOOT), 'it asked for the BOOT button');
+  assert.ok(said.indexOf('Connecting to the board') < said.indexOf(ESP_HOLD_BOOT));
+  for (const f of fw.files) assert.ok(flash.get(f.address)?.subarray(0, f.data.length).equals(Buffer.from(f.data)), `held BOOT: the file at 0x${f.address.toString(16)} is on the board`);
+  assert.match(r.hello, /^ESP32-ABCD esp32-/);
+  // a board that never answers: the plain words, with the BOOT button in them
+  held = false; mode = 'rom';
+  // written, but the board never answers afterwards (BOOT still held when it restarted): said plainly, no 20 s wait for an address
+  held = true; mode = 'rom';
+  class SilentPort extends StubbornPort { line() { } }
+  const t0 = Date.now();
+  const q = await loadFirmware({ SerialPort: SilentPort, portPath: 'COM7', board: 'esp32', wifi: { ssid: 'Brew House', password: 'x' }, esptool, rounds: quick.slice(0, 1) });
+  assert.equal(q.noAnswer, true); assert.equal(q.hello, ''); assert.equal(q.net, '');
+  assert.ok(Date.now() - t0 < 25000, 'no long wait for WiFi or an address from a board that is not running');
+  held = false; mode = 'rom';
+  await assert.rejects(loadFirmware({ SerialPort: StubbornPort, portPath: 'COM7', board: 'esp32', esptool, rounds: [{ words: 'Connecting to the board', mode: 'default_reset' }] }), e => e.message === ESP_NO_ANSWER);
+}
+const appJs = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+assert.match(appJs, /r\.noAnswer \? \[h\('p', \{ class: 'bad fwNoAnswer' \}, `⚠ The Skynet firmware \$\{r\.version\} is written and checked, but the board has not answered yet\. Let go of the BOOT button, then press the EN \(or RST\) button on the board once, or unplug its USB cable and plug it back in/);
+assert.match(appJs, /\.\.\.\(r\.noAnswer \? \[\] : \[h\('p', \{\}, r\.net \?/, 'no "No network" line for a board that is not running');
+assert.match(appJs, /Hold the BOOT button on the board down now/, 'the big red BOOT ask while it waits');
 console.log('espflash ok');
