@@ -49,6 +49,11 @@ Process tourne sur une vraie carte, le chargement s'arrête avant d'écrire quoi
    données : certains câbles ne font que charger.
 2. Ouvrez **☰ Menu > Interfaces** et appuyez sur **⚡ Load firmware…**.
 3. Choisissez la **Board** et le **USB Port** où elle est branchée. Absente de la liste ? Choisissez **🔄 Look again**.
+   **Toujours pas de USB Port ?** Il manque peut-être à Windows le pilote de la puce USB de la carte. Dans le Gestionnaire de
+   périphériques de Windows, une ligne avec un ⚠ jaune sous **Autres périphériques**, par exemple **CP2102 USB to UART Bridge
+   Controller**, veut dire cela. Installez le pilote du fabricant de la puce (pour une CP2102 ou CP2104 : le **CP210x Universal
+   Windows Driver** de Silicon Labs ; pour une CH340 : le pilote CH340 de WCH), débranchez la carte, rebranchez-la et choisissez
+   **🔄 Look again**. La carte apparaît alors sous **Ports (COM et LPT)** avec son numéro COM.
 4. Pour le WiFi, tapez le **WiFi name** et le **WiFi password** (WiFi 2,4 GHz seulement). Laissez la **Fixed address** proposée pour
    que Skynet trouve toujours la carte. Sur une **Olimex ESP32-EVB**, vous pouvez sauter le WiFi : branchez plutôt son câble Ethernet.
 5. Appuyez sur **⚡ Load**. Une barre montre le firmware en cours d'écriture. Chaque partie est relue et vérifiée. Cela prend environ

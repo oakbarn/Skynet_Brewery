@@ -59,7 +59,7 @@ import { SHIELDS, shieldFits, shieldSave, shieldWarning, RUN_AMPS_TIP } from './
 import { cleanLabel, isInstance, instanceFamily, hasDualThrow, samePin, canTruePwm, isDevice, typeCodes, defaultCode, suggestName, parseLabel, uniqueName, oneWirePort, oneWireId, oneWireCircuitId, oneWireCircuits, owCircuitOf, nextOneWireCircuit, OW_POWER, OW_LIMIT, OW_BITS, pinProfile, cleanInterfaceId, defaultInterfaceId, cleanTabId, defaultTabId, startTabFor, portClash, portKeys, portSharers, busCheck, freePins, canPseudoPwm, pinTag, pinLabel, pinKept, KEPT_FOR_ETHERNET, isPwmPin, boardOfDevice, lowVoltWarning, RTD_CS_PINS, isRtd, cloneName, cloneNumber, widgetTypeId, WIDGET_TYPE_IDS, suggestWidgetName, GENERAL_TYPE, TYPE_NAMES, COPYRIGHT_MSG, SUGGESTED_MSG, linkInTheWay, linkWord, isLinkLaterWarning } from './naming.js';
 import { RECIPE_QUESTIONS, RECIPE_START, questionById, recipePath, choicesOf as rqChoices, unitOf as rqUnit, interviewRecipe, entryMetric, otherUnits, WATER_TAP } from './recipeinterview.js';
 import { placeKey, guessAll, walkOrder, placeWords as vwWords } from './valvewalk.js';
-import { AUTOMATION_PICKS, BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, PLAN_LINK_WORDS, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps, FERM_FITS, FERM_FIT_TIPS, FERM_FIT_TOP, FERM_BIG_SIZES, FERM_PRESSURE_TIP, FERM_BIG_TIP, FERM_AT_TIP, fermAtChoices, fermFitsClean, fermFitsOf, fermFitsProblems, fermFitsDraw, FERM_IP_POS, partOk, FERM_OTHER_PLACES, FERM_OTHER_TIP, fermKindOf, FERM_OLD_SMALL, FERM_TUB_SHAPES, FERM_TUB_TIP, FERM_VALVES, FERM_DRAIN_POS, FERM_NO_AIRLOCK, fermIsSmall, fermSmallOf, fermSmallClean, fermSmallPic, FERM_AIRLOCK_TIP, FERM_DRAIN_TICK_TIP, FERM_VALVE_TIP, FERM_POS_TIP, FERM_NO_PROBE, ONE_VESSEL_SUG, AUTOMATE_WORDS, AUTOMATE_START, AUTOMATE_GUIDE, AUTOMATE_TIP, automateOff, automationOf, manualPumpOf, onePotBrewer, NO_AUTOMATE_SKIP, NO_AUTOMATE_STEP_TIP } from './setupinterview.js';
+import { AUTOMATION_PICKS, BIAB_OWN, sizeTipOf, ownKeepOf, ownBackOf, ownLiters, biabChoicesOf, biabSizeOf, volCheckOf, SETUP_DROP_TIP, tapNoValve, TAP_MIN_TITLE, TAP_MIN_LINES, mfPicksFor, mfPumpsBig, mfPumpsInOf, mfPumpKeys, mfPumpsCaveat, MF_PUMPS_IN_HEAD, mfPickStale, mfCountKey, copyFermentor, fermentorOfType, useDefaultOf, vesselCountOf, openingValveKey, isOpeningValve, IV_USES, PELTIER_DB_POP, BREW_STEPS, CHILL_PAIR, brewStepsClean, brewTemplateOf, BREW_JOB_KIND, brewJobFits, brewJobsAuto, brewJobsClean, brewJobsNow, PUMP_MODELS, pumpPic, pumpTotalOf, PUMP_COVER_COLORS, PUMP_NUMS, PUMP_ROWS, PUMPS_MIN, PUMPS_MAX, IOT_DIALOGS, PLAN_KINDS, pageNumber, mustBuild, MANUAL_VALVES, VALVE_OPENINGS, boxValvesNone, PELTIER_SKYNET_START, pumpTypeOfModel, BUILD_SONG, BUILD_SONG_AT, AIO_PICKS, aioTemplateOf, aioGraphicOf, aioMakeOf, aioChoicesOf, AIO_NOT_LISTED, aioHasClean, aioHasMissing, aioOwnModelOf, sizeClean as ivSizeClean, AIO_HAS_OUTLETS, AIO_PICS, AIO_TEMPLATES, aioVolumes, aioSizeOf, AIO_MODELS, AIO_LIKES, aioModelsOf, aioModelOf, aioModelClean, VALVE_PLACES, BOX_NONE_PLACES, valveRowsOf, rowValveOf, valvesConnMissing, valvesNone, VALVE_NONE_WARN, processTakenBy, isAioVessel, SIMPLE_POTS, BUILT_STEPS, BUILT_LOCK_TIP, VESSEL_NUMS, copyVessel, vesselOfFirst, IFACE_NUMS, ifaceWords, ifacesOf, ifaceClean, deviceList, devPortsClean, devPortsBuilt, devPortWords, BUILD_SPOT_DEV, buildTargets, buildAllClean, buildNameStart, buildNameCheck, devicesLeft, targetLabel, FERMENTOR_ROWS, FERMENTOR_COOLS, FERMENTOR_TYPES, FERMENTORS_MIN, FERMENTORS_MAX, fermentorCountOf, PART_SPOT, ELEMENT_SPOT_GROUPS, SPOT_GROUPS, spotTakenBy, freeSpot, partWord, SIGHT_SPOTS, VESSELS_MIN, VESSELS_MAX, partsWords, partsClean, spotsOf, LAYOUT_SIDES, vesselLayoutSvg, VESSEL_PARTS, VESSEL_SPOTS, VESSEL_USES, MULTI_HEATS, breweryBuildOf, headOf, interviewPot, sizeFieldsOf, sizeUnit, sizeVolume, sizeSafe, sizeIn, VESSEL_SIZE_TIPS, sizeTyped, INCH_FRACTIONS, deadDepthOf, deadSpaceOf, SETUP_QUESTIONS, SETUP_STEPS, SETUP_WELCOME, SETUP_GUIDE, SETUP_TICK, SETUP_TICK_HELP, SETUP_TRY_TIP, SETUP_DROP, SETUP_HOTSPOTS, SETUP_START, SETUP_INTRO, SETUP_INTRO_NUMS, SETUP_CLOSE_PARAS, SETUP_CLOSE_MENU, BREWER_LEVELS, BREWER_LEVEL_DEFAULT, nsiLevelOf, setupNeeded, shownQuestions, shownQuestions as shownQs, groupOf as rowGroupOf, groupedRow, groupShown, vesselBuildRows, ivKeep, vesselBoxDiff as ivBoxDiff, joinedBranch, pairedRow, numTyped, startAnswers as setupStart, answerWords, answerError, setupSave, choicesOf, askOf, asDropdown, asTicks, tickChoices, whenOk, PUMP_COUNTS, VESSEL_KEYS, brewerLevelOf, vesselStart, VESSEL_HEATS, PARTS_ASKED, ipLayoutSvg, AUTOMATION_KINDS, INTERFACES_MIN, INTERFACES_MAX, interfaceCountOf, answeredAtStart, isGreen, nextOpen, stepGreen, mustMissing, setupMustMsg, SETUP_OPEN_MSG, volShown, volLiters, pumpTypeOf, isManualType, isSumpType, ivPumpModel, pumpModelsOf, endMissing, endWords, hasCover, sumpPics, ALL_PUMP_MODELS, pumpBoxOf, pumpCoverOf, pumpBoxClean, PUMP_TYPES, vesselMatchSvg, manifoldItems, manifoldLabel, vesselBoxDiff, vesselProcesses, VALVE_CONNS, BRAIN_KINDS, GAS_VALVE_TYPES, GAS_VALVE_POWER, targetWords, copyPump, pumpOfType, ownerLabel, interviewTabs, interviewTabOf, PUMP_PICS, pumpOrderLabel, DEFAULT_PUMP_MODEL, defaultPumpOf, skyTicksOf, skyStartOf, skyTipOf, skyPop, heatSkyOn, SAFETY_HEATS, SAFETY_TICK_TIP, coolSkyOn, HEAT_SKY_START, COOL_SKY_START, SKY_DEFAULTS, setSkyDefaults, FERMENTOR_PICS, IV_VESSEL_PROBE, vesselProbeId, elemProbesResolve, BOX_FOCUS, boxShows, boxMustMissing, fermSkyOn, fermTempOf, fermTempLocked, CHAMBER_METHODS, CHAMBER_OWN, chamberOn, chamberMethodOf, chamberProbeOf, FERM_METHODS, fermMethodOf, fermDeadBand, CHAMBER_NO_PORT, probeFirst, HAND_LIT, HAND_LITS, IGNITER_PICKS, nextExtraProbe, mfPlanOf, onePotFill, onePotStart, PLAN_FIXED, PLAN_FIXED_TIP, vesselBoxClean, processPickRows, processPickMissing, designationPops, importHotVessels, importFermVessels, importVesselWords, importPumpItems, importPumpWords, importPumpOf, importValveItems, importValveWords, importValveWiring, importNoValves, MF_VALVES_MAX, orderByLabels, NO_PUMP_WORD, isNoPump, pumpSlots, pumpSlotsFromCols, importLeft, importAskFor, importSkyAsk, importFermAsk, importPickAnswers, aioRolesOf, aioPumpOf, aioHasPump, AIO_PUMP_MODEL, startOverDefaults, startOverFrom, questionBefore, START_OVER_WARN, START_OVER_PARAS, START_OVER_TIP, startOverLoses, startOverWarn, startOverParas, startOverLine, VESSEL_PAGE_COPY, copyVesselPage, importIsNew, newImportMode, NEW_IMPORT_BUILT_WARN, NEW_IMPORT_BUILT_PARAS, NEW_IMPORT_WARN, NEW_IMPORT_PARAS, mfValvesOf, burnerPicsOfBox, igniterOnPort, AIO_POP, FERM_DRAINS, fermDrainOf, FERM_DRAIN_TIP, layoutTitle, SPARGE_METHODS, SPARGE_PICK, SPARGE_NOTE, LOW_OXYGEN_TIP, SPARGE_TIP, lowOxygenShown, spargeShown, PLAN_BEERXML, PLAN_LINK_WORDS, START_OVER_IMPORT, skyAckedOf, DEF_PUMP_WHY, STD_PROCS_WORDS, STD_PROC_ROWS, WHIRLPOOL, WHIRLPOOL_TIP, stdBrewSteps, FERM_FITS, FERM_FIT_TIPS, FERM_FIT_TOP, FERM_BIG_SIZES, FERM_PRESSURE_TIP, FERM_BIG_TIP, FERM_AT_TIP, fermAtChoices, fermFitsClean, fermFitsOf, fermFitsProblems, fermFitsDraw, FERM_IP_POS, partOk, FERM_OTHER_PLACES, FERM_OTHER_TIP, fermKindOf, FERM_OLD_SMALL, FERM_TUB_SHAPES, FERM_TUB_TIP, FERM_VALVES, FERM_DRAIN_POS, FERM_NO_AIRLOCK, fermIsSmall, fermSmallOf, fermSmallClean, fermSmallPic, FERM_AIRLOCK_TIP, FERM_DRAIN_TICK_TIP, FERM_VALVE_TIP, FERM_POS_TIP, FERM_NO_PROBE, ONE_VESSEL_SUG, AUTOMATE_WORDS, AUTOMATE_START, AUTOMATE_GUIDE, AUTOMATE_TIP, automateOff, automationOf, manualPumpOf, onePotBrewer, NO_AUTOMATE_SKIP, NO_AUTOMATE_STEP_TIP, spigotClash, spigotClashWords, spigotClashFix, SPIGOT_CLASH_YES, SPIGOT_CLASH_NO } from './setupinterview.js';
 import { IV_TYPES, IV_MAX, IV_PLAIN, IV_BUILD, vesselChoices, firstPick, vesselLabel, ivStart, ivPump, ivValve, ivManual, ivResize, ivProblems, ivDevices, shortOf } from './eqinterview.js';
 import { explainLine, cleanTalkLine, BOARD_DEFAULTS } from './boardtalk.js';      // Board settings and Board Talk (Rule 6.27)
 import { elementNameError, fileNameError, typedNameError } from './names.js';
@@ -23600,12 +23600,32 @@ $('#logLoad').onclick = guard(async () => {
 });
 
 // ---------------------------------------------------------------- devices
+// the Connection column shows the real link on one line (OakBarn Brewery, 2027-01-01: "is it possible on this to show the Connection"):
+// "USB COM4", "USB COM4 (not plugged in)" when the Brain can't see that USB Port now, "USB, no Port picked", "WiFi 192.168.1.60".
+// The Brain's USB Ports are read at most every 10 s (usbSeen), then the table is drawn again.
+const usbSeen = { at: 0, ports: null };
+function readUsbSeen() {
+  if (Date.now() - usbSeen.at < 10000) return; usbSeen.at = Date.now();
+  api('GET', '/ui/ports').then(r => { const had = JSON.stringify(usbSeen.ports); usbSeen.ports = r.installed === false ? null : (r.ports || []).map(x => String(x.path).toLowerCase()); if (JSON.stringify(usbSeen.ports) !== had) renderDevices(); }).catch(() => { usbSeen.ports = null; });
+}
+function connWords(link, d, TYPES) {
+  const kind = TYPES[link] || link || '';
+  if (link === 'serial') {
+    if (!d.port) return `${kind}, no Port picked`;
+    const gone = usbSeen.ports && !usbSeen.ports.includes(String(d.port).toLowerCase());
+    return `${kind} ${d.port}${gone ? ' (not plugged in)' : ''}`;
+  }
+  return d.host ? `${kind} ${d.host}` : kind ? `${kind}, no address yet` : '';
+}
 function renderDevices() {
   const tb = $('#devBody'); tb.innerHTML = '';
+  readUsbSeen();
   for (const d of S.devices) {
     const TYPES = LINK_NAMES;
-    const real = d.connection === 'simulator' && d.realConnection && !d.simMode ? h('button', { title: `Use the real ${TYPES[d.realConnection]} at ${d.port || d.host}`, onclick: guard(async () => {
-      if (!confirm(`Switch ${d.name} from the simulator to the real ${TYPES[d.realConnection]} (${d.port || d.host})?`)) return;
+    // Use real hardware: a sample's pretend board becomes the real one; no USB Port yet is said plainly (2027-01-01, it showed "()")
+    const realAt = connWords(d.realConnection, d, TYPES);
+    const real = d.connection === 'simulator' && d.realConnection && !d.simMode ? h('button', { title: `Use the real board: ${realAt}`, onclick: guard(async () => {
+      if (await choose(`Switch ${d.name} from the simulator to the real board (${realAt})?${d.port || d.host ? '' : ' Then pick its USB Port or address with ⚙ Change.'} The real board is used once the panel is on Real.`, [['Yes, switch', true], ['No', false]]) !== true) return;
       await api('PUT', '/ui/layout', { devices: S.config.devices.map(x => x.name === d.name ? (({ realConnection, ...rest }) => ({ ...rest, connection: realConnection }))(x) : x) }); await load();
     }) }, 'Use real hardware') : '';
     const cfg = S.config.devices.find(x => x.name === d.name);
@@ -23646,7 +23666,7 @@ function renderDevices() {
       : h('label', { class: 'tickLbl' }, h('input', { type: 'checkbox', disabled: true, ...(fwSt.state === 'latest' ? { checked: true } : {}) }), ' ', fwSt.state === 'latest' ? 'Latest' : fwSt.state === 'unknown' ? 'Not known yet' : fwSt.state === 'older' ? 'Older' : 'No'));
     tb.append(h('tr', {}, h('td', {}, idBox, '_'), h('td', {}, d.name), h('td', {}, boardSel),
       h('td', { title: sim ? 'Simulator: the panel pretends to be this board; nothing goes to the real board' : 'Real: the panel talks to the real board' }, sim ? '🧪 Simulator' : '🔌 Real'),
-      h('td', { title: where || 'No USB Port or Network address yet: ⚙ Change to fill it in' }, TYPES[link] || link || ''), rateCell, h('td', {}, lostBox, ' s'), nextCell, latestCell,
+      h('td', { class: 'connCell', title: where || 'No USB Port or Network address yet: ⚙ Change to fill it in' }, connWords(link, d, TYPES)), rateCell, h('td', {}, lostBox, ' s'), nextCell, latestCell,
       h('td', { title: d.info || '' }, h('span', { style: `color:${ok ? 'var(--ok)' : 'var(--bad)'}` }, d.status), infoShown ? h('div', { class: 'muted' }, d.info) : '', d.sdCard ? h('div', { style: 'color:var(--bad);font-weight:bold' }, '⚠ SD Card Not Supported. Remove the SD Card!') : '', d.wifiFw ? h('div', { class: 'muted', title: 'The WiFi chip has its own firmware. Updating it is optional.' }, '⚠ ' + d.wifiFw) : ''),
       h('td', {}, real, ' ', h('button', { class: 'admin-only', title: 'Change this Interface: its board, connection (USB, Ethernet or WiFi), USB Port or address and Board settings, and Test Communication', onclick: guard(() => addInterfaceDialog({ name: d.name }, { edit: true })) }, '⚙ Change'), ' ', h('button', { class: 'danger admin-only ifRmBtn', 'data-help': removeTipFor(d), 'data-help-big': '1', 'data-iface': d.name, onclick: guard(() => ifaceRemoveDialog(d.name)) }, 'Remove'))));
     tb.lastChild?.lastChild?.append(' ', h('button', { class: 'admin-only', title: 'Board Talk: every line to and from this board in plain words, and a box to send one', onclick: () => boardTalk(d.name) }, '💬 Board Talk'));
@@ -23965,6 +23985,8 @@ function boardSave(d, w) {
 }
 // The USB Port box (OakBarn Brewery, 2026-11-15): on Windows the number alone (COM3 is 3); a free port found on the Brain is suggested
 const comNum = (p, win) => win && /^COM\d+$/i.test(String(p ?? '')) ? String(p).slice(3) : String(p ?? '');
+// a USB Port that can't be one: a bare number above 256 (COM ports stop at COM256) is a network port number, such as the 4100 a WiFi board uses
+const usbPortBad = v => { const t = String(v ?? '').trim().replace(/^com/i, ''); return /^\d+$/.test(t) && Number(t) > 256 ? `${String(v).trim()} is a network port number, not a USB Port. Pick the board's USB Port, or None for now.` : ''; };
 const comPath = (v, win) => { const t = String(v ?? '').trim(); return win && /^\d+$/.test(t) ? 'COM' + Number(t) : win && /^com\d+$/i.test(t) ? t.toUpperCase() : t; };
 // the USB Port dropdown (Panel Updates entry 29 Part 2, OakBarn Brewery, 2026-11-18: the box showed "/dev/ttyACM0" on Windows): the
 // ports found on this Brain now (on Windows the number alone, COM3 is 3; on a Pi /dev/ttyACM0), with what is plugged in when the port
@@ -23977,7 +23999,7 @@ function usbPortChoices(ports, cur, win, { none = false } = {}) {
   const list = (ports || []).map(p => { const v = comNum(p.path, win); return [v, `${win && v !== p.path ? `${v}  (${p.path})` : v}${p.manufacturer ? `  ${p.manufacturer}` : ''}`]; });
   const c = String(cur ?? '').trim();
   if (c && !list.some(([v]) => v.toUpperCase() === c.toUpperCase())) list.unshift([c, `⚠ ${c} (not found on this Brain)`]);
-  if (!list.length) list.push(['', none ? `(no board found) ${USB_NONE}` : '(no board found: plug it in, then 🔄 Look again)']);
+  if (!list.length) list.push(['', none ? `(no board found) ${USB_NONE}` : 'No board found. Plug it in, then pick 🔄 Look again']);
   else if (none) list.push(['', USB_NONE]);
   return [...list, [USB_LOOK, '🔄 Look again']];
 }
@@ -24124,6 +24146,9 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   // Network address is filled in
   const pretend = w.connection === 'simulator';
   if (pretend) w.connection = w.realConnection || 'serial';
+  // a WiFi or Ethernet board's saved port is its network port number (4100), never a USB Port: switched to USB here it starts with no
+  // USB Port picked, not "COM4100" (OakBarn Brewery, 2027-01-01, his ESP-32#1 picture)
+  if (w.connection !== 'serial') w.port = '';
   if (!BOARDS.some(([b]) => b === w.board)) w.board = '';      // a board the BruControl Import could not tell: pick it
   boardStart(w);
   let ports = [], win = false, portList = false;
@@ -24229,6 +24254,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         const d = { ...(old || {}), name, id, connection: w.connection, board: w.board };
         delete d.port; delete d.host; delete d.baud; delete d.realConnection;
         if (w.port === USB_LOOK) w.port = '';
+        if (w.connection === 'serial' && usbPortBad(w.port)) throw new Error(usbPortBad(w.port));
         if (w.connection === 'serial') d.port = comPath(w.port, win);
         if (NET_LINKS.includes(w.connection)) d.host = String(w.host ?? '').trim();
         if (pretend && !d.port && !d.host) { d.realConnection = d.connection; d.connection = 'simulator'; }      // still pretend: no board yet
@@ -24386,7 +24412,7 @@ async function loadFirmwareDialog() {
   let els = {};
   const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
   const draw = body => {
-    const ports = usbPortChoices(st.ports, comNum(w.port, win), win).filter(([v]) => v !== '');
+    const ports = usbPortChoices(st.ports, comNum(w.port, win), win).filter(([v], _, all) => v !== '' || all.length === 2);
     els.board = h('select', {}, ...FW_BOARDS.map(([v, t]) => h('option', { value: v, ...(v === w.board ? { selected: true } : {}) }, t)));
     els.port = h('select', {}, ...ports.map(([v, t]) => h('option', { value: v, ...(v === comNum(w.port, win) ? { selected: true } : {}) }, t)));
     els.ssid = h('input', { type: 'text', value: w.ssid, autocomplete: 'off', spellcheck: 'false' });
@@ -24424,7 +24450,7 @@ async function loadFirmwareDialog() {
     read();
     if (!verOf(w.board)) { toast(`The Skynet firmware for the ${BOARD_INFO[w.board]?.name ?? w.board} is missing from this Brain`, true); continue; }
     if (w.board.startsWith('esp') && !st.loader) { toast('The ESP32 loader is missing from this Brain. Run the Skynet Setup again with the internet on.', true); continue; }
-    if (!w.port || w.port === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+    if (!w.port || w.port === USB_LOOK) { toast(st.ports?.length ? 'Pick the USB Port the board is plugged into' : 'No board found on this Brain\'s USB. Plug it in (with a cable that carries data), then pick 🔄 Look again', true); continue; }
     if (!(await fwRedPop([`${BOARD_INFO[w.board]?.name ?? w.board} on ${w.port}`], false))) return;      // the red pop-up first, each time (2026-12-28)
     const shield = FW_ETH_SHIELD.includes(w.board);
     try {
@@ -24495,7 +24521,7 @@ async function watchFwLoad(w, win) {
 // Port tell alike boards apart (an imported brewery with three ESP32s): write the Interface ID on the board.
 function fwDoneChoices(w, r, via, name, win, closeIt, watching) {
   const where = via === 'serial' ? { port: r.port || comPath(w.port, win) } : { host: r.net };
-  const same = S.config.devices.filter(d => canSwap(d.board, w.board));      // its own board, or one it may take the place of
+  const same = S.config.devices.filter(d => canSwap(boardOf(d), w.board));      // its own board, or one it may take the place of (a sample's pretend board has no board saved: a Mega)
   const addBtn = h('button', { type: 'button', class: same.length ? '' : 'primary', title: 'Opens Add Interface with this board filled in', onclick: guard(async () => {
     closeIt?.(); await watching;
     const made = await addInterfaceDialog({ name: '', board: w.board, connection: via, ...where });
@@ -24629,7 +24655,7 @@ async function switchBoardsDialog() {
       let sel;
       const r = await layerDialog(`🔁 Board ${n} of ${todo.length}: ${row.name}`, body => {
         const draw = () => {
-          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v], _, all) => v !== '' || all.length === 2).map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch'); body.replaceChildren(); draw(); };
           const untested = fwUntestedWords(dev.board);
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
@@ -24735,7 +24761,7 @@ async function goBackDialog() {
       let sel;
       const r = await layerDialog(`↩ Board ${n} of ${todo.length}: ${row.name}`, body => {
         const draw = () => {
-          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v], _, all) => v !== '' || all.length === 2).map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch/back'); body.replaceChildren(); draw(); };
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
             h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
@@ -25458,6 +25484,13 @@ const startPinGate = async ev => {
 };
 document.addEventListener('input', startPinGate, true);
 document.addEventListener('change', startPinGate, true);
+// the One Pot No Outlet / Spigot clash (2027-01-01): true = the pot has a Spigot, 'no' = No Outlet (the Manifold pick is taken away),
+// false (✕) = nothing changes
+async function spigotClashAsk(a) {
+  const w = spigotClashWords(a), v = await setupPop('blue', w.text, [[SPIGOT_CLASH_YES, true, 'primary'], [SPIGOT_CLASH_NO, 'no']], { paras: w.paras });
+  if (v) spigotClashFix(a, v === true);
+  return v;
+}
 function setupPop(color, text, buttons, { paras, side } = {}) {
   return new Promise(res => {
     const p = h('dialog', { class: 'miniDlg setupPop ' + color + (side ? ' setupPopPair' : ''), 'data-nomenu': '' }), end = v => { p.close(); p.remove(); res(v); };
@@ -26138,6 +26171,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               if (e.target.checked && q.id === 'mfPick' && k === 'own') queueMicrotask(guard(openGrid));
               // the Tap Water Supply with no valve for it: the least a tap water connection needs, and the backflow caution (2026-12-24)
               if (e.target.checked && q.id === 'mfPick' && k === 'skynetFermTap' && tapNoValve(a)) queueMicrotask(() => bluePopup(TAP_MIN_TITLE, TAP_MIN_LINES));
+              // a One Pot answered No Outlet, then a Manifold that joins to its Spigot: the blue pop-up asks which is correct (2027-01-01)
+              if (e.target.checked && q.id === 'mfPick' && spigotClash(a)) queueMicrotask(guard(async () => { const v = await spigotClashAsk(a); if (v === 'no') ticked.set(q.id, null); if (v) draw(); }));
               // a tick with the Label still blank: a quick red note; the Label keeps the focus (OakBarn Brewery, 2026-12-06: "we need a
               // quick Red Pop up the label is mandatory and must be filled in before Next will unlock")
               if (lblBlank(q)) toast(LABEL_NEEDED, true);
@@ -26731,6 +26766,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               if (go) { const sq = shownQuestions(a, ctx), d = sq.findIndex(x => x.kind === 'devports'), i = d >= 0 ? d : sq.findIndex(x => x.step === 'Interface' && x.kind !== 'branch');      // no Devices list yet: the Interface step's first question
                 if (i >= 0) { devFirst = left[0].id; at = i; draw(); } }
               return; }
+            // still No Outlet on a One Pot with a Manifold that needs its Spigot: asked again here; No Outlet goes back to the Manifold pick
+            if (spigotClash(a)) { const c = await spigotClashAsk(a); if (c !== true) { if (c === 'no') { const i = shownQuestions(a, ctx).findIndex(x => x.id === 'mfPick'); if (i >= 0) { at = i; draw(); } } return; } await save(); }
             // the new Schema's name, asked in one pop-up at the end (OakBarn Brewery, 2026-12-12): Close or ✕ builds nothing
             const nm = await ivSchemaName(v.name); if (!nm) return; v.name = nm;
             answered.add(q.id); finishing = true; await save(); end('build');

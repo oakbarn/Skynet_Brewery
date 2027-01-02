@@ -45,6 +45,10 @@ running on a real board, the load stops before anything is written: stop the Pro
    only charge.
 2. Open **☰ Menu > Interfaces** and press **⚡ Load firmware…**.
 3. Pick the **Board** and the **USB Port** it is on. Not in the list? Pick **🔄 Look again**.
+   **Still no USB Port?** Windows may be missing the driver for the board's USB chip. In Windows Device Manager, a line with a
+   yellow ⚠ under **Other devices**, such as **CP2102 USB to UART Bridge Controller**, means that. Install the chip maker's driver
+   (for a CP2102 or CP2104: Silicon Labs' **CP210x Universal Windows Driver**; for a CH340: the WCH CH340 driver), unplug the board,
+   plug it back in, and pick **🔄 Look again**. The board then shows under **Ports (COM & LPT)** with its COM number.
 4. For WiFi, type the **WiFi name** and **WiFi password** (2.4 GHz WiFi only). Leave the **Fixed address** as suggested so Skynet
    always finds the board. On an **Olimex ESP32-EVB** you can skip the WiFi: plug its Ethernet cable in instead.
 5. Press **⚡ Load**. A bar shows the firmware being written. Each part is read back and checked. It takes about a minute.
