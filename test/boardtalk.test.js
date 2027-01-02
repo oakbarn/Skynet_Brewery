@@ -68,3 +68,34 @@ assert.equal(b.answerSec, 3); assert.equal(b.baud, undefined, 'no Baud: Skynet\'
 assert.ok(JSON.stringify(r).includes('BruControl logging was on for Brewery'));
 console.log('board talk tests passed');
 await import('./alarmoutputs.test.js');
+
+// Every line Skynet's own firmware takes or sends has plain words (Fritz's ESP32, 2027-01-02: NET said "The Skynet programs do not use this line").
+// The words are read from the firmware source, so a new command with no words fails here.
+{
+  const fs = await import('node:fs');
+  const NOT_OURS = /do not use this line/, GENERIC_CFG = /^A setting for the board/;
+  const NOT_SERIAL = new Set(['SKYNET', 'NAN']);        // SKYNET: the network find answer (UDP), not a Board Talk line; NAN: the end of a TC line
+  for (const f of ['ESP32_Skynet/ESP32_Skynet.cpp', 'Skynet_Board/Skynet_Board.cpp']) {
+    const s = fs.readFileSync(new URL('../firmware/' + f, import.meta.url), 'utf8');
+    const to = new Set(), from = new Set(), cfg = new Set();
+    for (const m of s.matchAll(/\b(?:cmd|op)\s*==\s*"([A-Z][A-Z0-9?]*)/g)) to.add(m[1]);
+    for (const m of s.matchAll(/cmd\.startsWith\("([A-Z][A-Z0-9?]*)/g)) to.add(m[1]);
+    for (const m of s.matchAll(/\bkind\s*==\s*"([A-Z][A-Z0-9]*)"/g)) cfg.add(m[1]);
+    for (const m of s.matchAll(/\b(?:out|say|print|println)\(\s*(?:String\()?"([A-Z][A-Z0-9?]*)(?=[ "])/g)) from.add(m[1]);
+    for (const m of s.matchAll(/return "([A-Z]+) "/g)) from.add(m[1]);
+    assert.ok(to.size > 10 && from.size > 10 && cfg.size > 10, f + ': the firmware words were found');
+    for (const w of to) if (w !== 'CFG') assert.doesNotMatch(explainLine(`${w} 1 1`, 'out'), NOT_OURS, `${f}: the Brain's ${w} line has plain words`);
+    for (const w of from) if (!NOT_SERIAL.has(w)) assert.doesNotMatch(explainLine(`${w} 1 1`, 'in'), NOT_OURS, `${f}: the board's ${w} line has plain words`);
+    for (const k of cfg) assert.doesNotMatch(explainLine(`CFG ${k} 4 1`, 'out'), GENERIC_CFG, `${f}: CFG ${k} has its own words`);
+  }
+  assert.equal(explainLine('NET 192.168.1.180 WIFI', 'in'), 'The board\'s network address is 192.168.1.180, on WiFi.');
+  assert.equal(explainLine('NET', 'out'), 'What is your network address?');
+  assert.match(explainLine('WIFI 4f616b204261726e 70617373', 'out'), /Join the WiFi "Oak Barn" with its password/);
+  assert.doesNotMatch(explainLine('WIFI 4f616b204261726e 70617373', 'out'), /pass(?!word)/, 'the password is never spelled out');
+  const { hideWifiPass } = await import('../public/boardtalk.js');
+  assert.equal(hideWifiPass('WIFI 4f61 70617373 192.168.1.6'), 'WIFI 4f61 •••• 192.168.1.6');
+  assert.equal(hideWifiPass('WIFI OK 192.168.1.6'), 'WIFI OK 192.168.1.6', 'the answer is untouched');
+  const hw = fs.readFileSync(new URL('../lib/hardware.js', import.meta.url), 'utf8');
+  assert.match(hw, /if \(dir !== 'in'\) line = hideWifiPass\(line\);/, 'Board Talk and the Log keep the password hidden');
+  console.log('Board Talk words for every firmware line ok');
+}

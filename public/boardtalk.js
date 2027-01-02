@@ -42,9 +42,31 @@ export const BOARD_COMMANDS = [
   ['SP', '<step> <steps> <moving> <homed>', 'from', 'Stepper motor: where it is (in steps), moving (1) or not (0), homed (1) or not (0).'],
   ['SH', '<step> <1|0>', 'from', 'Stepper motor homing done: 1 = found the switch, 0 = gave up.'],
   ['SD', '<0|1>', 'from', 'Ethernet boards: 1 = an SD card is in the shield. SD cards are not supported: take it out.'],
+  ['NET', '', 'to', 'What is your network address?'],
+  ['NET', '<address|none> [WIFI|ETH]', 'from', "The board's network address, and whether it is on WiFi or Ethernet. none = no network joined yet."],
+  ['WIFI', '<name hex> <password hex> [fixed address]', 'to', 'Join this WiFi. The name and password are sent as hex; Board Talk and the Log hide the password.'],
+  ['WIFI OFF', '', 'to', 'Forget the WiFi: USB only (a board with a WiFi shield).'],
+  ['WIFI', '<OK address|FAIL why>', 'from', 'The board joined the WiFi at this address, or could not, and why.'],
+  ['WIFIFW?', '', 'to', 'Which firmware is in your WiFi chip? (boards with a WINC1500 WiFi chip)'],
+  ['WIFIFW', '<installed> <A|B> <latest> | NONE', 'from', "The WiFi chip's firmware and the latest for it, or NONE (no WiFi chip in use)."],
+  ['ETHIP', '<fixed address|DHCP|OFF>', 'to', 'Ethernet: use this fixed address, or let the router give one (DHCP), or Ethernet off.'],
+  ['ETHIP', '<OK ...|FAIL why>', 'from', 'Ethernet set (the board may restart), or not, and why.'],
+  ['LOG?', '', 'to', 'Send me your fermentation log: the readings kept while the Brain was away.'],
+  ['LOG', '<time> <0|1> <reading> | END <count> | CLEARED', 'from', 'One fermentation log reading (1 = its time is a guess), the end of the log, or the log is wiped.'],
+  ['LOG CLEAR', '', 'to', 'Wipe your fermentation log (the Brain has saved it).'],
+  ['CFG BOARD', '<board>', 'to', "Which board this is (the Interface's Board). The board answers BOARD and may restart to use it."],
+  ['BOARD', '<board>', 'from', "The board's Board is now this one."],
+  ['CFG INV', '<pin> <0|1>', 'to', '1 = ON drives this pin LOW (Active Low); 0 = ON drives it HIGH.'],
+  ['CFG OW', '<pin> <9-12>', 'to', 'OneWire probes on this pin, and how fine their readings are (9 to 12 bits).'],
+  ['CFG HX', '<DT pin> <SCK pin>', 'to', 'A load-cell (HX711) board on these two pins (a Scale).'],
+  ['CFG ADS', '0 S', 'to', 'An ADS1115 analog board on the I2C pins.'],
+  ['CFG TIME', '<Unix seconds>', 'to', 'The time, for the fermentation log.'],
+  ['U3', '<0|1>', 'from', 'ESP32: GPIO 3 is a Port (1) or the USB receive line (0).'],
   ['ERR', '<text>', 'from', 'The board reports a problem, in its own words.'],
 ];
 
+// a WiFi name sent as hex (WIFI <name hex> <password hex>) back to text, or '' when it is not hex
+const hexText = h => { if (!h || !/^([0-9a-f]{2})+$/i.test(h)) return ''; try { return decodeURIComponent(h.replace(/(..)/g, '%$1')); } catch { return ''; } };
 const NUM = s => s !== undefined && /^-?\d+(\.\d+)?$/.test(s);
 // Plain words for one line. dir: 'out' (Brain to board) or 'in' (board to Brain)
 export function explainLine(line, dir = 'in') {
@@ -75,8 +97,33 @@ export function explainLine(line, dir = 'in') {
     case 'ZERO': return `Stepper on pin ${a}: call this spot step ${b}.`;
     case 'HOME': return `Stepper on pin ${a}: find the home switch.`;
     case 'EN': return `Stepper on pin ${a}: driver ${b === '1' ? 'on' : 'off'}.`;
+    case 'NET': return dir === 'out' ? 'What is your network address?' : /^none$/i.test(a ?? '') ? 'The board has no network address yet (no WiFi or Ethernet joined).' : `The board's network address is ${a}${/^WIFI$/i.test(b ?? '') ? ', on WiFi' : /^ETH$/i.test(b ?? '') ? ', on Ethernet' : ''}.`;
+    case 'WIFI':
+      if (dir === 'out') return /^OFF$/i.test(a ?? '') ? 'Forget the WiFi: USB only from now on.' : `Join the WiFi${hexText(a) ? ` "${hexText(a)}"` : ''} with its password${parts[3] ? `, at the fixed address ${parts[3]}` : ''} (the name and password go as hex; the password is hidden here).`;
+      return /^OK$/i.test(a ?? '') ? (/^OFF$/i.test(b ?? '') ? 'The WiFi is forgotten: the board works over USB only.' : `The board joined the WiFi${b ? `: its address is ${b}` : ''}.`) : /^FAIL$/i.test(a ?? '') ? `The board could not join the WiFi: ${parts.slice(2).join(' ')}` : `WiFi: ${parts.slice(1).join(' ')}`;
+    case 'WIFIFW?': return 'Which firmware is in your WiFi chip?';
+    case 'WIFIFW': return /^NONE$/i.test(a ?? '') ? 'This board has no WiFi chip in use.' : `The WiFi chip's firmware is ${a}; the latest for it is ${parts[3] ?? '?'}.`;
+    case 'ETHIP':
+      if (dir === 'out') return /^(DHCP|)$/i.test(a ?? '') ? 'Ethernet: let the router give the address.' : /^OFF$/i.test(a) ? 'Ethernet off: USB only from now on.' : `Ethernet: use the fixed address ${a}.`;
+      return /^OK$/i.test(a ?? '') ? `Ethernet set: ${parts.slice(2).join(' ')}` : `Ethernet not set: ${parts.slice(2).join(' ')}`;
+    case 'LOG?': return 'Send me your fermentation log (the readings kept while the Brain was away).';
+    case 'LOG':
+      if (/^CLEAR$/i.test(a ?? '')) return 'Wipe your fermentation log (the Brain has saved it).';
+      if (/^CLEARED$/i.test(a ?? '')) return 'The fermentation log is wiped.';
+      if (/^END$/i.test(a ?? '')) return `End of the fermentation log: ${b} readings.`;
+      return `Fermentation log: a reading kept while the Brain was away${b === '1' ? ' (its time is a guess)' : ''}.`;
+    case 'HOLD': return `Fermentor hold ${a}: ${/^SET$/i.test(b ?? '') ? 'saved in the board' : 'wiped from the board'}.`;
+    case 'HOLDING': return /^ON$/i.test(a ?? '') ? `The Brain went quiet: the board now holds ${b} fermentor(s) by itself.` : 'The Brain is back: the board stopped holding the fermentors.';
+    case 'BOARD': return `The board's Board is now ${a}${/restart/i.test(line) ? ', and restarts to use it' : ''}.`;
+    case 'U3': return `GPIO\u00a03 is ${a === '1' ? 'a Port now (USB receive is off: WiFi or Ethernet only)' : 'the USB receive line again'}.`;
     case 'CFG': {
       const k = (a ?? '').toUpperCase(), c = BOARD_COMMANDS.find(x => x[0] === 'CFG ' + k);
+      if (k === 'BOARD') return `You are a ${b} (the Interface's Board).`;
+      if (k === 'INV') return `Pin ${b}: ON drives it ${parts[3] === '1' ? 'LOW (Active Low)' : 'HIGH'}.`;
+      if (k === 'OW') return `OneWire probes on pin ${b}${parts[3] ? `, ${parts[3]}-bit readings` : ''}.`;
+      if (k === 'HX') return `Load-cell (HX711) board: DT on pin ${b}, SCK on pin ${parts[3]}.`;
+      if (k === 'TIME') return NUM(b) ? `The time is ${new Date(+b * 1000).toISOString().replace('T', ' ').slice(0, 16)} UTC (for the fermentation log).` : 'The time, for the fermentation log.';
+      if (k === 'ADS') return 'An ADS1115 analog board on the I2C pins.';
       if (k === 'WD') return `Lost link delay: all outputs OFF after ${b} seconds without the Brain.`;
       if (k === 'DI') return `Set up input pin ${b}: pull-up ${/^PULLUP$/i.test(parts[3]) ? 'on' : 'off'}, a change must hold ${parts[4] ?? 20} ms.`;
       return c ? c[3] : `A setting for the board (${parts.slice(1).join(' ')}).`;
@@ -84,6 +131,9 @@ export function explainLine(line, dir = 'in') {
   }
   return 'The Skynet programs do not use this line. A board running another program may.';
 }
+
+// a WIFI line with its password hex hidden, for Board Talk's list and the Log: WIFI <name hex> •••• [fixed address]
+export const hideWifiPass = line => String(line ?? '').replace(/^(WIFI\s+[0-9a-f]+\s+)[0-9a-f]+/i, '$1••••');
 
 // the lines a person may type into Board Talk's box: one line, no more than 120 letters, plain text
 export function cleanTalkLine(s) {
