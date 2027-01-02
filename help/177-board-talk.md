@@ -92,6 +92,8 @@ With older firmware, a line such as `ERR unknown command: DPING` means two lines
 | `CFG OW <pin> <9-12>` | Brain → board | OneWire probes on this pin, and how fine their readings are (9 to 12 bits). |
 | `CFG HX <DT pin> <SCK pin>` | Brain → board | A load-cell (HX711) board on these two pins (a Scale). |
 | `CFG ADS 0 S` | Brain → board | An ADS1115 analog board on the I2C pins. |
+| `CFG KEEP <pins as hex>` | Brain → board | Every output pin that has a Device (bit n = pin n). The board forgets any other output pin it remembers, and its Invert; that pin rests as an input. |
+| `KEEP <count>` | board → Brain | How many remembered output pins the board forgot. |
 | `CFG TIME <Unix seconds>` | Brain → board | The time, for the fermentation log. |
 | `U3 <0\|1>` | board → Brain | ESP32: GPIO 3 is a Port (1) or the USB receive line (0). |
 | `ERR <text>` | board → Brain | The board reports a problem, in its own words. |

@@ -92,6 +92,8 @@ Avec un micrologiciel plus ancien, une ligne comme `ERR unknown command: DPING` 
 | `CFG OW <pin> <9-12>` | Brain → carte | Sondes OneWire sur cette broche, et la finesse de leurs lectures (9 à 12 bits). |
 | `CFG HX <DT pin> <SCK pin>` | Brain → carte | Une carte de pesée (HX711) sur ces deux broches (une balance). |
 | `CFG ADS 0 S` | Brain → carte | Une carte analogique ADS1115 sur les broches I2C. |
+| `CFG KEEP <pins as hex>` | Brain → carte | Chaque broche de sortie qui a un Device (bit n = broche n). La carte oublie toute autre broche de sortie dont elle se souvient, et son Invert ; cette broche reste en entrée. |
+| `KEEP <count>` | carte → Brain | Combien de broches de sortie gardées en mémoire la carte a oubliées. |
 | `CFG TIME <Unix seconds>` | Brain → carte | L'heure, pour le journal de fermentation. |
 | `U3 <0\|1>` | carte → Brain | ESP32 : GPIO 3 est un Port (1) ou la ligne de réception USB (0). |
 | `ERR <text>` | carte → Brain | La carte signale un problème, dans ses propres mots. |

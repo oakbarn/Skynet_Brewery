@@ -7278,6 +7278,7 @@ if any, Not Available"):
   m0-1.2 and esp32-1.5 answer `SYNC <n>` with the lines they got since the last one (after every setting burst and every 30 s); a
   short count, or an `ERR unknown command` nobody typed (older firmware), sends every setting and output again (3 tries, then the
   Interface's Status names the cable). Mega receive buffer 256 bytes, ESP8266 and ESP32 1 KB. Help 177 (and French).
+- **A board forgets an output pin no Device uses any more** (2027-01-02, first found on OakBarn Brewery's ESP32: GPIO 13 stayed HIGH after its Device moved to GPIO 2, because the board still remembered GPIO 13 and its Invert and drove it to its old Off level at every start). After its set-up the Brain sends `CFG KEEP <hex>`, every output pin with a Device (bit n = pin n). The board forgets every other remembered output and its Invert; that pin rests as an input with no pull-up, as at power-up, so nothing wired to it is driven. A pin a held fermentor uses, and a pin with another job (input, 1-Wire, flow meter), keep theirs. Firmware esp32-1.6, mega/gc/esp8266/m0-1.3; older firmware is never sent the line.
 
 6.55 **Tick if not wired yet** (was "Future Use: No Hardware Yet"; OakBarn Brewery, PR 965 test run items 6 and 8, 2026-12-22: "Future
   Use: No Hardware Yet and if on an item where deadband was selected, revert to cool or heat only"; "We need something in Skynet Panel
@@ -13691,3 +13692,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-02: Rule 5.56 CHANGED: a Spigot or any Manual Valve joined IP to IP on a vessel's opening takes the size of the vessel's own valves on a normal Tab (Rule 5.29); its joined end stays on the vessel's IP. (thread "Add Spigot to Build Tab list")
 - 2027-01-02: Rule 5.56 CHANGED again (OakBarn Brewery: "On a normal tab it needs to be proportional"): a Spigot standing on a vessel with no outlet counts as on it too; with no valves of its own to copy, the vessel's valves are 30% (Rule 5.29); kept through Save layout and reload; a hose on the spout follows it.
 - 2027-01-02: Rule 2.75 CHANGED (OakBarn Brewery, his Build a Vessel picture: "stove top gas and electric?"): 10. How Heated has Electric Stove Top and Gas Stove Top on every vessel box and 🔨 Build a Vessel, the stove drawn and built under the pot; a vessel box's Units and Tab It Goes On show the ⛔ on hover only (Rule 18.46). Help 248.
+
+- 2027-01-02: Rule 6.54 bullet: a board forgets an output pin no Device uses any more (CFG KEEP; esp32-1.6, mega/gc/esp8266/m0-1.3).

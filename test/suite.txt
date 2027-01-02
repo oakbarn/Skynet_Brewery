@@ -378,3 +378,4 @@ test/ifacesimbtn.test.js
 test/spigotrow.test.js
 test/badnamefix.test.js
 test/mvonvessel.test.js
+test/keeppins.test.js

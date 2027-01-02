@@ -22,24 +22,24 @@
 #define SK_ETH 1
 #define SK_WIFI 1
 #define SK_WSHIELD 1                                     // a WINC1500 WiFi shield (D10, D7, D5), as BruControl allows; only once WIFI is set
-const char* CHIP = "mega"; const char* FIRMWARE = "mega-1.2"; const char* PREFIX = "MEGA";   // 1.2: SYNC (lost-line check) and a 256-byte USB receive buffer
+const char* CHIP = "mega"; const char* FIRMWARE = "mega-1.3"; const char* PREFIX = "MEGA";   // 1.3: CFG KEEP; 1.2: SYNC (lost-line check) and a 256-byte USB receive buffer
 #elif defined(ADAFRUIT_GRAND_CENTRAL_M4)
 #define SK_GC 1
 #define SK_ETH 1
 #define SK_WIFI 1
 #define SK_WSHIELD 1
 #define SK_SAMD 1
-const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.2"; const char* PREFIX = "GC";   // 1.2: SYNC (lost-line check)
+const char* CHIP = "grandCentral"; const char* FIRMWARE = "gc-1.3"; const char* PREFIX = "GC";   // 1.3: CFG KEEP; 1.2: SYNC (lost-line check)
 #elif defined(ESP8266)
 #define SK_8266 1
 #define SK_WIFI 1
-const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.2"; const char* PREFIX = "ESP8266";   // 1.1: the fermentor hold (CFG HOLD) and the fermentation log; 1.2: SYNC (lost-line check), 1 KB USB receive buffer
+const char* CHIP = "esp8266"; const char* FIRMWARE = "esp8266-1.3"; const char* PREFIX = "ESP8266";   // 1.3: CFG KEEP; 1.1: the fermentor hold (CFG HOLD) and the fermentation log; 1.2: SYNC (lost-line check), 1 KB USB receive buffer
 #elif defined(ADAFRUIT_FEATHER_M0)
 #define SK_M0 1
 #define SK_WIFI 1
 #define SK_ETH 1                                         // an Ethernet FeatherWing (W5500, CS on D10), as BruControl allows
 #define SK_SAMD 1
-const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.2"; const char* PREFIX = "M0";   // 1.1: the fermentation log and the Ethernet FeatherWing; 1.2: SYNC (lost-line check)
+const char* CHIP = "featherM0"; const char* FIRMWARE = "m0-1.3"; const char* PREFIX = "M0";   // 1.3: CFG KEEP; 1.1: the fermentation log and the Ethernet FeatherWing; 1.2: SYNC (lost-line check)
 #else
 #error "Skynet_Board: build it for an Arduino Mega 2560, Adafruit Grand Central M4, ESP8266 or Adafruit Feather M0"
 #endif
@@ -969,6 +969,49 @@ void holdStart() {} void holdStop() {} void holdStep() {} void holdLoad() {}
 bool holding = false;
 #endif
 
+// CFG KEEP <hex> (2027-01-02, first found on an ESP32: a pin stayed at its old Device's level after the Device moved, because the board
+// still remembered it): bit n = pin n, every output pin the Brain has a Device on. Every other output the board remembers is forgotten with
+// its Invert, and rests as an input with no pull-up, as the chip is at power-up, so nothing wired to it is driven. A held fermentor's pins
+// (ESP8266) are kept; D4 on an Ethernet shield goes back to keeping the SD slot unselected. Answers KEEP <how many were forgotten>.
+bool keptForHold(int p) {
+#if SK_8266
+  for (uint8_t i = 0; i < 4; i++) if (H.set[i] && (H.h[i].heat == p || H.h[i].cool == p)) return true;
+#endif
+  return false;
+}
+bool otherJob(int p) {
+  for (uint8_t i = 0; i < nIn; i++) if (inp[i].pin == p) return true;
+  for (uint8_t i = 0; i < nOw; i++) if (owPin[i] == p) return true;
+  for (uint8_t i = 0; i < nFlow; i++) if (flowPin[i] == p) return true;
+  return false;
+}
+void keepOnly(String hex) {
+  hex.trim();
+  uint8_t keep[12] = {0}; int n = hex.length();
+  if (!n) { L.println("ERR CFG KEEP: no pins"); return; }
+  for (int i = 0; i < n; i++) {
+    char c = hex[n - 1 - i];
+    int d = (c >= '0' && c <= '9') ? c - '0' : (c >= 'a' && c <= 'f') ? c - 'a' + 10 : (c >= 'A' && c <= 'F') ? c - 'A' + 10 : -1;
+    if (d < 0) { L.println("ERR CFG KEEP: hex digits only"); return; }
+    for (int b = 0; b < 4; b++) if (d & (1 << b)) setBit(keep, 4 * i + b, true);
+  }
+  int gone = 0; bool changed = false;
+  for (int p = 0; p < MAX_PIN; p++) {
+    if (getBit(keep, p) || keptForHold(p)) continue;
+    if (getBit(S.outs, p) || getBit(S.pwms, p)) {
+      if (getBit(S.pwms, p)) analogWrite(p, 0);
+      if (!otherJob(p)) { pinMode(p, INPUT); setBit(taken, p, false); }
+      setBit(S.outs, p, false); setBit(S.pwms, p, false); gone++; changed = true;
+#if !SK_M0
+      if (p == 4 && S.useEth) { pinMode(4, OUTPUT); digitalWrite(4, HIGH); }   // the SD slot stays unselected (SD cards are not used)
+#endif
+    }
+    if (getBit(S.inv, p)) { setBit(S.inv, p, false); changed = true; }
+  }
+  if (changed) save();
+  L.print("KEEP "); L.println(gone);
+}
+
 void configure(const String& kind, int pin, const String& v) {
   if (kind == "HOLD") {
 #if SK_8266
@@ -1117,6 +1160,7 @@ void handle(String cmd) {
   lastRx = millis();
   if (watchdogTripped) { watchdogTripped = false; holdStop(); L.println("ERR watchdog cleared"); }
   if (cmd == "PING") return;
+  if (cmd.startsWith("CFG KEEP ")) { keepOnly(cmd.substring(9)); return; }
   if (cmd.startsWith("SYNC ")) { L.print("SYNC "); L.print(cmd.substring(5)); L.print(' '); L.println(*linesNow - 1); *linesNow = 0; return; }   // SYNC <n> -> SYNC <n> <lines since the last SYNC>
   if (cmd == "HELLO") { hello(); return; }
 #if SK_ETH || SK_WIFI

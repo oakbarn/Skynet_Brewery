@@ -60,6 +60,8 @@ export const BOARD_COMMANDS = [
   ['CFG OW', '<pin> <9-12>', 'to', 'OneWire probes on this pin, and how fine their readings are (9 to 12 bits).'],
   ['CFG HX', '<DT pin> <SCK pin>', 'to', 'A load-cell (HX711) board on these two pins (a Scale).'],
   ['CFG ADS', '0 S', 'to', 'An ADS1115 analog board on the I2C pins.'],
+  ['CFG KEEP', '<pins as hex>', 'to', 'Every output pin that has a Device (bit n = pin n). The board forgets any other output pin it remembers, and its Invert; that pin rests as an input.'],
+  ['KEEP', '<count>', 'from', 'How many remembered output pins the board forgot.'],
   ['CFG TIME', '<Unix seconds>', 'to', 'The time, for the fermentation log.'],
   ['U3', '<0|1>', 'from', 'ESP32: GPIO 3 is a Port (1) or the USB receive line (0).'],
   ['ERR', '<text>', 'from', 'The board reports a problem, in its own words.'],
@@ -121,9 +123,11 @@ export function explainLine(line, dir = 'in', opts = {}) {
     case 'HOLD': return `Fermentor hold ${a}: ${/^SET$/i.test(b ?? '') ? 'saved in the board' : 'wiped from the board'}.`;
     case 'HOLDING': return /^ON$/i.test(a ?? '') ? `The Brain went quiet: the board now holds ${b} fermentor(s) by itself.` : 'The Brain is back: the board stopped holding the fermentors.';
     case 'BOARD': return `The board's Board is now ${a}${/restart/i.test(line) ? ', and restarts to use it' : ''}.`;
+    case 'KEEP': return `The board forgot ${a} output pin${a === '1' ? '' : 's'} that no Device uses any more${a === '0' ? ' (none to forget)' : ''}.`;
     case 'U3': return `GPIO\u00a03 is ${a === '1' ? 'a Port now (USB receive is off: WiFi or Ethernet only)' : 'the USB receive line again'}.`;
     case 'CFG': {
       const k = (a ?? '').toUpperCase(), c = BOARD_COMMANDS.find(x => x[0] === 'CFG ' + k);
+      if (k === 'KEEP') return 'These are all the output pins with a Device: forget any other output pin you remember (it rests as an input).';
       if (k === 'BOARD') return `You are a ${b} (the Interface's Board).`;
       if (k === 'INV') return `${pinOf(b).replace(/^pin/, 'Pin')}: ON drives it ${parts[3] === '1' ? 'LOW (Active Low)' : 'HIGH'}.`;
       if (k === 'OW') return `OneWire probes on ${pinOf(b)}${parts[3] ? `, ${parts[3]}-bit readings` : ''}.`;
