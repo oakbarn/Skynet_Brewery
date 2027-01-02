@@ -51,7 +51,7 @@ The **Simulator** is not a Connection: it belongs to the panel, not to a board. 
 ## The Interface ID
 
 - The Interface ID **becomes part of the Suggested Name of every Device on this Interface**. It is the start of the name: a pump on pin 25 of the Interface **HS** is suggested as `HS_25_DO@Pump_Wort_HS`.
-- See [Interface, Tab and Device names](46-interface-tab-device-names). Once saved, it never changes, not even by an Admin.
+- See [Interface, Tab and Device names](46-interface-tab-device-names). Once saved, only an Admin can change it, in ⚙ Change; a pop-up first lists every name that changes with it.
 
 Skynet suggests the ID from the Name as you type it: the first letters of its first two words (*Hot Side* = **HS**). When that ID is taken, 3 letters (**HSI**), and only when every 3 is taken, 4. Its Hover Help is the same as the Pump's Interface Hover Help, with this Interface's own ID (in red) and Name put in.
 
@@ -81,7 +81,7 @@ is on (through the SSR), and if Off the SSR no longer sends power. Similar to a 
 
 ## Changing an Interface
 
-**⚙ Change** in an Interface's row on the Devices page opens the same pop-up. Use it to give a pretend board its real **USB Port** or network address once it is wired, to pick another USB Port, to change its Board Settings or to **Test Communication**. The name of an Interface that has Devices on it stays as it is, and a saved ID never changes.
+**⚙ Change** in an Interface's row on the Devices page opens the same pop-up. Use it to give a pretend board its real **USB Port** or network address once it is wired, to pick another USB Port, to change its Board Settings or to **Test Communication**. The name of an Interface that has Devices on it stays as it is, and a saved ID is changed only by an Admin.
 
 **The USB Port list.** The USB Port is picked from a list of the ports Skynet finds on this Brain right now. On Windows it is a number (COM3 shows as 3). On a Raspberry Pi or Linux it is a name like /dev/ttyACM0. Not sure which one is the board? Unplug it and pick **🔄 Look again**: the one that is gone is the board. A port saved before that is not on this Brain now stays in the list, in red, marked "not found on this Brain", so it is never lost without you seeing it. While the panel runs the **Simulator**, a grey line shows the real port: it is used when you switch back to Real boards, and you may still change it.
 

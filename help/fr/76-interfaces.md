@@ -51,7 +51,7 @@ Le **Simulator** n'est pas une Connection : il appartient au panel, pas à une c
 ## L'Interface ID {#the-interface-id}
 
 - L'Interface ID **devient une partie du Suggested Name de chaque Device sur cette Interface**. C'est le début du nom : une pompe sur la broche 25 de l'Interface **HS** est proposée sous le nom `HS_25_DO@Pump_Wort_HS`.
-- Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names). Une fois enregistré, il ne change jamais, même pas par un Admin.
+- Voir [Les noms des Interfaces, des Tabs et des Devices](46-interface-tab-device-names). Une fois enregistré, seul un Admin peut le changer, dans ⚙ Change ; une fenêtre liste d'abord chaque nom qui change avec lui.
 
 Skynet propose l'ID à partir du Name pendant que vous le tapez : les premières lettres de ses deux premiers mots (*Hot Side* = **HS**). Quand cet ID est pris, 3 lettres (**HSI**), et seulement quand tous les 3 sont pris, 4. Son Hover Help est le même que le Hover Help de l'Interface de la Pump, avec l'ID (en rouge) et le Name de cette Interface.
 
@@ -81,7 +81,7 @@ passe (par le SSR), et s'il est Off, le SSR n'envoie plus de courant. Comme un i
 
 ## Changer une Interface {#changing-an-interface}
 
-**⚙ Change** dans la ligne d'une Interface sur la page Devices ouvre la même fenêtre. Utilisez-le pour donner à une carte fictive son vrai **USB Port** ou son adresse réseau une fois câblée, pour choisir un autre USB Port, pour changer ses Board Settings ou pour faire un **Test Communication**. Le nom d'une Interface qui a des Devices reste tel quel, et un ID enregistré ne change jamais.
+**⚙ Change** dans la ligne d'une Interface sur la page Devices ouvre la même fenêtre. Utilisez-le pour donner à une carte fictive son vrai **USB Port** ou son adresse réseau une fois câblée, pour choisir un autre USB Port, pour changer ses Board Settings ou pour faire un **Test Communication**. Le nom d'une Interface qui a des Devices reste tel quel, et seul un Admin peut changer un ID enregistré.
 
 **La liste des USB Ports.** Le USB Port se choisit dans une liste des ports que Skynet trouve sur ce Brain maintenant. Sous Windows c'est un numéro (COM3 s'affiche 3). Sur un Raspberry Pi ou Linux c'est un nom comme /dev/ttyACM0. Vous ne savez pas lequel est la carte ? Débranchez-la et choisissez **🔄 Look again** : celui qui a disparu est la carte. Un port enregistré avant qui n'est pas sur ce Brain maintenant reste dans la liste, en rouge, marqué « not found on this Brain », pour qu'il ne soit jamais perdu sans que vous le voyiez. Quand le panel tourne en **Simulator**, une ligne grise montre le vrai port : il sert quand vous repassez sur Real boards, et vous pouvez encore le changer.
 
