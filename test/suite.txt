@@ -29,6 +29,7 @@ test/stoppanel.test.js
 --no-warnings test/fermimport.test.js
 test/links.test.js
 test/wiring.test.js
+test/nosideways.test.js
 test/rolematch.test.js
 test/seed.test.js
 test/globals.test.js
@@ -328,6 +329,7 @@ test/importvoicecarry.test.js
 --no-warnings test/transferhose.test.js
 --no-warnings test/fermhold.test.js
 --no-warnings test/serialpace.test.js
+--no-warnings test/usbport4100.test.js
 --no-warnings test/m0log.test.js
 --no-warnings test/fermrestart.test.js
 test/brufeather.test.js
@@ -370,5 +372,7 @@ test/ifacesimbtn.test.js
 --no-warnings test/valvewalk.test.js
 --no-warnings test/onepotbuild.test.js
 --no-warnings test/importrehearsal.test.js
+--no-warnings test/brewhouseplace.test.js
 --no-warnings test/brewpanel.test.js
 --no-warnings test/voicepress.test.js
+test/spigotrow.test.js

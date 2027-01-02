@@ -3,6 +3,8 @@
 // mark for boards that do not have the Skynet Firmware, When Ticked, it is the one to get the firmware. and another Tick Latest Firmware
 // loaded"; Rule 6.34). Shared by the Panel and the Brain, so both read a board's words the same way.
 
+import { boardOf } from './links.js';      // an Interface with no board saved (a sample's pretend board) is a Mega
+
 // the Skynet firmware's version in what a board said to HELLO ("GC-1A2B gc-1.1" -> "gc-1.1"); '' when it is not the Skynet firmware
 export function fwVersionOf(text) {
   const m = /(?:^|\s)((?:esp32|mega|gc|esp8266|m0)-\d+\.\d[\w.]*)/i.exec(String(text ?? ''));
@@ -35,8 +37,9 @@ export function fwLatestState({ hello = '', latest = '', loaded = null } = {}) {
 // runs the Skynet firmware from another board (ask first), and which one to start on (the Load next tick, else none = Choose).
 //   devices: the Schema's Interfaces; live(name) = { hello }; elements: the Schema's items (el.device); links: connection words
 // also: the other boards this one may take the place of (a Mega for a Grand Central and back, public/boardswap.js); boardName(b) names one
+// (boardOf: a sample's pretend Interface has no board saved, and counts as a Mega)
 export function fwUseRows({ devices = [], board = '', also = [], boardName = b => b, elements = [], live = () => null, latest = '', loaded = {}, next = '', links = {}, newName = '' } = {}) {
-  const rows = (devices ?? []).filter(d => d?.name && (d.board === board || also.includes(d.board))).map(d => {
+  const rows = (devices ?? []).filter(d => d?.name && (boardOf(d) === board || also.includes(boardOf(d)))).map(d => {
     const n = (elements ?? []).filter(el => el?.device === d.name).length;
     const hello = live(d.name)?.hello ?? '';
     const st = fwLatestState({ hello, latest, loaded: loaded?.[d.name] });
@@ -44,8 +47,8 @@ export function fwUseRows({ devices = [], board = '', also = [], boardName = b =
     const other = hasFw && String(hello).split(' ')[0] && String(hello).split(' ')[0] !== newName ? String(hello).split(' ')[0] : '';
     const conn = links[d.connection] ?? d.connection ?? '';
     const fw = hasFw ? `Skynet firmware ${st.text.replace(/^Latest \(|^Older: /, '').replace(/\)$/, '')}` : st.state === 'none' ? 'no Skynet firmware' : 'firmware not known yet';
-    const kind = d.board === board ? '' : ` (now ${boardName(d.board)})`;
-    return { name: d.name, board: d.board, label: `${d.id ?? ''} ${d.name}${kind}: ${conn}${d.port ? ' ' + d.port : ''}, ${n} Device${n === 1 ? '' : 's'}, ${fw}`.trim(), hasFw, other };
+    const kind = boardOf(d) === board ? '' : ` (now ${boardName(boardOf(d))})`;
+    return { name: d.name, board: boardOf(d), label: `${d.id ?? ''} ${d.name}${kind}: ${conn}${d.port ? ' ' + d.port : ''}, ${n} Device${n === 1 ? '' : 's'}, ${fw}`.trim(), hasFw, other };
   });
   return { rows, start: rows.some(r => r.name === next) ? next : '' };
 }

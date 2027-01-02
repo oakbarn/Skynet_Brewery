@@ -556,7 +556,7 @@
  "Show what is in it": "Montrer ce qu'il contient",
  "Name Change: Process": "Name Change: Process",
  "Type it in a bigger box (String Entry, 2 lines)": "Le taper dans une plus grande boîte (String Entry, 2 lignes)",
- "Use the real {0} at {1}": "Utiliser le vrai {0} sur {1}",
+ "Use the real board: {0}": "Utiliser la vraie carte : {0}",
  "The board, for the connection rating": "La carte, pour la note de connexion",
  "\nHeating Devices on this network link: {0}": "\nDevices de chauffage sur ce lien réseau : {0}",
  "The network port the board listens on. It must be the same as the program on the board: Skynet's own programs use 4100.": "Le port réseau sur lequel la carte écoute. Il doit être le même que celui du programme sur la carte : les programmes de Skynet utilisent 4100.",

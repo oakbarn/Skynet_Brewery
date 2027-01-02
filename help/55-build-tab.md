@@ -43,7 +43,7 @@ A faint copy of the Tab your build goes to shows behind everything on the Build 
 
 The Build Tab shows three dashed areas, each with its name in its lower right corner:
 
-- **Widget Reservation Area** down the left side: the Tab's Widgets and Manual controls, one under the other.
+- **Widget Reservation Area** down the left side: the Tab's Widgets and Manual controls, side by side in rows across the area. Readouts over the vessels never lie on each other: one that would moves the least way that is free.
 - **Vessel Reservation Area** along the top, to its right: the vessels, left to right. A new vessel (🔨 Build a Vessel, or a vessel Template) goes here, to the right of the vessels already on its Tab.
 - **Manifold Area** under the vessels: the pumps and the manifold.
 

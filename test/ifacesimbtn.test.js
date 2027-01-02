@@ -17,7 +17,7 @@ for (const b of ['ESP32', 'Mega', 'Grand Central', 'ESP8266', 'Feather M0']) ass
 assert.ok(!fw.includes('onto an ESP32 board'));
 // Use it for an Interface I already have… (2027-01-01, was one button per Interface): same board kind, a pop-up says which one, then
 // ⚙ Change opens with the new USB Port or address
-assert.match(app, /const same = S\.config\.devices\.filter\(d => canSwap\(d\.board, w\.board\)\);/);      // its own board, or a Mega for a Grand Central and back
+assert.match(app, /const same = S\.config\.devices\.filter\(d => canSwap\(boardOf\(d\), w\.board\)\);/);      // its own board, or a Mega for a Grand Central and back; a sample's pretend board counts as a Mega
 assert.match(app, /addInterfaceDialog\(\{ name: pick \}, \{ edit: true, fill: \{ board: w\.board, connection: via/);
 assert.ok(app.includes("...clone(old || start), ...(old && fill ? clone(fill) : {}) };"));
 console.log('ifacesimbtn ok');

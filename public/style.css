@@ -3168,3 +3168,25 @@ input.voiceNumbered { outline: 3px solid #a35bd6; outline-offset: 1px; }
 /* the kept Build note never lies over an open dialog (OakBarn Brewery, 2027-01-01, his picture: the note hid the picture picker's
    buttons): hidden while one is open, back when it closes */
 body:has(dialog[open]) #buildBack { display: none; }
+/* No sideways scroll bar on a dialog (Rule 2.84; OakBarn Brewery, 2027-01-01: "This violates the No Horizontal Scrolling unless absolutely
+   necessary. Check every dialog for horizontal scrolling and get rid of it."): the table dialogs that share the Wiring Table's look (the
+   Interview's import and Manifold Port pages, Manual to Motorized) keep their usual width, but grow with their table, up to the whole
+   screen, when a long Name or Label would not fit. Their text still wraps at the usual width. (The Wiring Table has its own rule.) */
+.wiringDlg:not(.wiringMain):not(.ivPartsDlg):not(.ivNamesDlg) { width: min-content; min-width: min(1180px, calc(100vw - 16px)); max-width: calc(100vw - 16px); }
+.wiringDlg.valveSwitchDlg:not(.wiringMain):not(.ivPartsDlg):not(.ivNamesDlg) { min-width: min(1500px, calc(100vw - 16px)); }
+/* the Interview's Names page keeps its own width (up to 1860 px); on a smaller screen (a 1366 px laptop) its three text boxes and the
+   cell padding get narrower so the whole table fits with no sideways scroll (2027-01-01, checked with a 3 vessel import) */
+@media (max-width: 1700px) {
+  .ivNamesDlg input.ivLabel, .ivNamesDlg input.ivVoice { width: 9em; }
+  .ivNamesDlg .wiringTable th, .ivNamesDlg .wiringTable td { padding-left: 4px; padding-right: 4px; }
+}
+/* the Process list beside the Process editor is as wide as its longest Process name (up to 440 px), so a long name shows whole, not cut
+   off with a sideways scroll (2027-01-01) */
+.split:has(> .scriptList) { grid-template-columns: fit-content(440px) minmax(0, 1fr); }
+.split > .scriptList { min-width: 260px; }
+.scriptList li { white-space: nowrap; }
+
+#devBody td.connCell { white-space: nowrap; }      /* the Connection column on one line: USB COM4 (2027-01-01) */
+
+/* the generic wiring caveat on the OneWire Probes tab (OakBarn Brewery, 2027-01-01) */
+.wireCheck { color: #d33; font-weight: 600; margin: 4px 0 10px; }

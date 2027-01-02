@@ -2059,7 +2059,10 @@ answers and changes nothing until **✔ Finish**.
   down beside the stove. Hose, Transfer Pump, hose: the pump (named Transfer Pump) beside the stove, both hoses joined to it. The
   Gravity Pre-Made choices: the pot over its line, its hose beside the stove; with no pump, no Return line or valve (the Tap Water
   choice keeps its Return, the tap fills the pot through it, its hose over the rim); the valves named "To Fermentor", "Tap Water Valve",
-  "<pot Label> Return". The kept Build note never lies over an open dialog.
+  "<pot Label> Return". The kept Build note never lies over an open dialog. No Outlet, then a 5.8 choice that joins to the Spigot (any
+  but Draw my Own; OakBarn Brewery, 2027-01-01: "a blue pop up to which is correct"; "the no drain and manifold later is a user bug we
+  need to take care of"): a blue pop-up asks Which is correct?, "My pot has a Spigot" (first, the last answer) or "No Outlet: pick another
+  Manifold" (the pick is taken away); ✕ changes nothing, and Save and Build all asks again (Rule 10.14: the user picks).
 - **Volume worked out** (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please"): the Volume Skynet works out from the
   Diameter and Height, and the safe volume above an element, show 2 decimals everywhere (Interview and Build Tab).
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
@@ -2326,7 +2329,12 @@ answers and changes nothing until **✔ Finish**.
   with the same 🔨 Build a Vessel as the Build Tab (`buildBrewery` -> `potBuild`, quiet), left to right, each Device of the list on
   its IP with the Name, Label, Interface and Port it was SAVED with. **Three areas** (OakBarn Brewery, 2026-12-06, his Build layout
   picture): the **Widget Reservation Area** down the left side (x 20 to 420: the Tab's Widgets and a Hot Side Manual control, one under
-  the other; **CHANGED 2026-12-21**: a gas burner lit and turned by hand (Brewery Gas Burner, Turkey Fryer or Gas Stove Top with no
+  the other; **CHANGED 2027-01-01** (OakBarn rehearsal of his 5 vessel import on the 3 vessel 3 pump Pre-Made, Claude's pick under Fritz's
+  "If a question use your recommendation as I can change it later"): side by side in rows across the area, a new row under the tallest of
+  the row before, so 15 imported items no longer run down past the bottom of the Tab and make Finish Build shrink the whole build (vessels,
+  valves and pipes 45% smaller); and a readout over the vessels that lies on another readout (a second probe on a small vessel) moves the
+  least way that is free, never onto another vessel, its Label or a burner, at the end of Save and Build all and again after Finish Build
+  (only what Finish Build brought moves); **CHANGED 2026-12-21**: a gas burner lit and turned by hand (Brewery Gas Burner, Turkey Fryer or Gas Stove Top with no
   Skynet Control) is a Burner picture under its vessel instead, a Switch with its confirmation, its flames on once it is ON; and each
   **Burner Lit? Alarm** goes on its own vessel, centered, under the vessel's readouts; on a **Tangential Inlet**, Elbow with Manual Ball
   Valve and Elbow with Manual Butterfly Valve are built like the Outlet's ... with Elbow: the front Elbow valve picture right on the IP, no
@@ -3073,6 +3081,7 @@ small boxes adds its group to `SHORT_LINES`.
   necessary"). Importer pages use the whole window width (up to 1880 px); words beside a table run in two columns, pictures stand
   beside the table they belong to, and two short cards sit side by side. A page that still has more than fits, such as a long list of
   every Device, scrolls up and down, never sideways.
+- **Every dialog, checked** (OakBarn Brewery, 2027-01-01, his Wiring Table picture, typos fixed: "This violates the No Horizontal Scrolling unless absolutely necessary. Check every dialog for horizontal scrolling and get rid of it."): every ☰ Menu dialog and page and every Device and Widget Properties was opened at 1920 x 1080 and 1366 x 768 and checked for a sideways scroll bar. The table dialogs that share the Wiring Table's look (the Setup Interview's import and Manifold Port pages, Manual to Motorized) keep their usual width (1180 px, Manual to Motorized 1500 px) but **grow with their table, up to the whole screen**, when a long Name or Label would not fit; their words still wrap at the usual width. The Process list beside the Process editor is as wide as its longest Process name (260 to 440 px). A sideways scroll bar is left only where it cannot be helped: a table still wider than the whole screen (for example 8 columns on a small laptop screen), and long lines in the Process editor itself (a line of a Process is never wrapped).
 - **The Importer's pages too** (OakBarn Brewery, 2026-12-16, his Electric Temperature Control markup: "Make Dialog wider so no horizontal scrolling. That is a Rule. If a Dialog can be made so there is no vertical scrolling, do so. If possible to make no horizontal scrolling, do so."): every dialog and Importer page avoids a **sideways** scroll bar by growing wider (the Importer's tables take the whole window) and by letting long names wrap in their column; it avoids an **up-and-down** scroll bar too when it can.
 - **The Setup Interview's vessel box** (OakBarn Brewery, 2026-12-16, his Vessel # 2 picture: "compact the top and try to get rid of vertical scroll"): the interview's title sits on the buttons' line (every interview page, one look); the vessel box page has one heading line, **Vessel # n, as Skynet will build it:**, with the inch fractions beside it; its rows sit closer and its gas and Open IP warnings use smaller words (same words), so the whole box fits with no scroll bar on a 1080p screen.
 - **The Setup Interview's Recipe Defaults page** (OakBarn Brewery, 2026-12-19, his 9.1 markup: "resize the text and /or make wider so no scroll bars"): his words about imports, the Equipment Profile, your own standards and the Hop Profile sit under the **It asks** list in the dialog's own font, and the page fits at the interview's normal width with no scroll bar. 9.3 (Batch Size) has no words under the question (his markup: "TMI"); its unit follows the Units (gallons or liters), and a longer number (18.93) shows whole in its box.
@@ -5230,6 +5239,14 @@ added, Motorized or Manual) one at a time.
   walk. With more vessels than the Manifold has, their valves are listed as Not in this Manifold.
 - 🎯 Place my valves in a valve place's Properties starts it again on any Tab with Pre-Made valve places (the samples included).
 
+5.56 **The Spigot is on the Build Tab lists** (OakBarn Brewery, 2027-01-01, word for word: "add spigot (with IP) to list"; "Yes" to it
+also being under Add equipment ➕). A **Spigot** is a Manual Valve Widget (only a click opens or closes it, Rule 1.28) with the Manual
+Ball Valve on a front elbow picture: the valve a pot's outlet has, as the One Pot's Spigot. It has two IPs: **end 1** in the middle of
+the valve (put it on the pot's outlet IP) and **end 2** at the bottom of the elbow, its spout (a hose joins there). Its Label starts
+spigot_1, spigot_2 ... and its Type code is MV (wgt_MV_spigot_1_BU). It is on **Add Widget > Manual**, on **Add equipment ➕** (before the
+Sparge Arm) and on **Add Device > Valves** (after the Tap Water Valve). Made on the 🔨 Build Tab (Rule 4.1); its Picture can be changed in
+its Properties like any Manual Valve. Help 2 (and French). The BruControl Import makes none by itself; nothing changes there.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -5811,6 +5828,9 @@ Help 197, the Process snippets, the BruControl Import's burner question), it sho
 **"⚠ Gas can explode or kill. OakBarn Brewery and Skynet are not Electricians, Plumbers or HVAC experts. Consult a Licensed
 Electrician, Plumber or HVAC professional."** (public/flameout.js GAS_WARNING). A paragraph that starts with "⚠ Gas can explode or
 kill" is drawn in red by the Help page too.
+- **Wiring caveat, OneWire Probes** (OakBarn Brewery, 2027-01-01: "a Caveat about hooking the wires correctly is ok as very generic"; "Arduinos are easy to fry mixing grounds with 5 V"): the OneWire
+  Probes tab (under ➕ Add 1-Wire circuit) and Help 234 say "⚠ Check every wire against the maker's papers before you plug in the board. Arduinos
+  and boards like them are easy to fry by mixing up ground and 5 V." Generic only: no other voltages, no colors or parts (still no electrical advice).
 
 6.21 **One Cool / Warm Pump, its method picked** (OakBarn Brewery, 2026-11-08: "Cool and Warm pumps: One Port, One Device, with a
 Method field"; "the suggested type is plain, e.g. MB_D5_CPMP_Cool~Pump_FR"). A pump that a temperature switches (a glycol pump that
@@ -12125,6 +12145,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
    size on any new Build"), also when a Build is shrunk to fit its Tab.
 
 ## Change log
+- 2027-01-01: Rule 2.84 bullet (OakBarn Brewery: "Check every dialog for horizontal scrolling and get rid of it"): every dialog checked at 1920 x 1080 and 1366 x 768; the Interview import / Manifold Port pages and Manual to Motorized grow with their table up to the screen; the Process list fits its longest name. Checked against both programs: Panel only (the Importer pages were not opened in this check; they already take the whole window). (thread "Remove sideways scrolling from dialogs")
 - 2027-01-01: Rule 6.54 bullet (OakBarn Brewery: "And that if any are not, it will toast the board"): a Mega 2560 and a Grand Central M4 may take each other's place after a load, with Skynet's Device check, the two caveats and the 3.3 V Tick Box. Help 276 (and French). Next free Help 277.
 - 2027-01-01: Rule 6.54 Mega 2560 (OakBarn Brewery's real board: the load worked, MEGA-C5F8 mega-1.1): its untested line now says the load works but the outputs are not tested yet (fwLoadProven), like the Grand Central.
 - 2027-01-01: Rule 6.54 (OakBarn Brewery: "we need more information for a user to say use this to replace an interface ... another dialog for which one with a DDLB ... abenaki has 3 esp-32"): the Load's Done page has 🔌 Use it for an Interface I already have… (first, with the focus, when the Schema has one of this board) and ➕ Add as a new Interface, each with its meaning; Which Interface is this board? drop-down (ID, Name, Connection, Devices, firmware; starts on Load next, else Choose; OK waits); names the board and its USB Port, suggests writing the ID on the board; asks first when another board already has the Skynet firmware there. No light is blinked (it would set a pin the board saves). Help 260 (and French).
@@ -13638,10 +13659,14 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75: One Pot brewer: one Transfer Pump question, no Fermentor Room page, hose choices on 5.8; a line under each 5.8 choice.
 - 2027-01-01: Rule 2.75: his Automation rule (Skynet controlled items out, manual items stay), ESP32 paragraph + guide link, 5.4 paragraph.
 - 2027-01-01: Rule 2.75: without Automation only Manual pumps and a hose fill time on 5.2; Volume worked out shows 2 decimals.
+- 2027-01-01: Rule 2.75: One Pot No Outlet, then a Manifold on its Spigot: a blue pop-up asks which is correct (Fritz's picture, PR1125 build).
 - 2027-01-01: Rule 2.75: One Pot build: Spigot with its IP and Manual Valve, new stove pictures (322 to 325) with the pot on them, one hose beside the stove, pump hoses joined, Gravity with no Return when no pump, plain valve names.
 - 2027-01-01: Rule 2.75: 6.1 drops its No Automation choice (the 3.1 Tick Box decides it); an older saved No Automation starts 3.1 unticked.
 - 2027-01-01: Rule 2.75: Automation Tick Box on 3.1; unticked = no Skynet Control? ticks and no Interface step (second exception to no auto skip).
 - 2027-01-01: Brewer Types: No Boil Kit added first (his 3.1 picture); a NEW Level 1 Recipe from it starts with No Boil ticked.
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery's No Boil Steps): the No Boil Brew Day heats the mixing water for the kit (a liquid extract softens in hot tap water meanwhile), stirs in the Recipe's sugar, cools the mix to 130 °F (55 °C) before the fermentor, tops it off with the sanitized water, and adds clean hands, sanitized scissors and a filled airlock; a loaded Brew Day gets the lines once. Help 99, 100 (and French).
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
+- 2027-01-01: Rule 2.75 CHANGED (Claude's pick under Fritz's "use your recommendation", OakBarn rehearsal): the Widget Reservation Area fills in rows, not one under the other, so a big import does not make Finish Build shrink the whole build; readouts over the vessels never lie on each other (Save and Build all, Finish Build).
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.
+- 2027-01-01: Added Rule 5.56 The Spigot is on the Build Tab lists (OakBarn Brewery: "add spigot (with IP) to list"; "Yes" to Add equipment ➕ too): a Manual Valve Widget on a front elbow with two IPs (valve middle on the pot's outlet IP, spout for a hose), Label spigot_n, on Add Widget > Manual, Add equipment ➕ and Add Device > Valves. Help 2 (and French). (thread "Add Spigot to Build Tab list")
+- 2027-01-01: Rule 6.20 (OakBarn Brewery OK'd one very generic wiring caveat): OneWire Probes tab and Help 234 (and French) say to check every wire against the maker's papers; Arduinos and boards like them are easy to fry by mixing up ground and 5 V.

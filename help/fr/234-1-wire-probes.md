@@ -38,6 +38,9 @@ Pour plus de justesse sur une sonde, utilisez son **Calibration offset** ou sa *
 ## Devices > 🌡 OneWire Probes {#devices-onewire-probes}
 
 - **1-Wire circuits** : chaque circuit de chaque Interface : sa Pin, Powered by et Resolution (à changer ici), combien de sondes il a, **➕ Index** pour une sonde que vous brancherez, et **Delete**. **➕ Add 1-Wire circuit** lance le même interview.
+
+**⚠ Vérifiez chaque fil d'après la documentation du fabricant avant de brancher la carte. Les Arduino et les cartes semblables grillent facilement si on confond la masse et le 5 V.**
+
 - **1-Wire Indexes** : chaque Index garde l'identifiant ROM de sa sonde. Pour remplacer une sonde, branchez la nouvelle et choisissez son ROM id dans la ligne de l'Index : chaque Device qui utilise cet Index la suit.
 - **OneWire probes seen** : chaque sonde que les cartes signalent, par son ROM id, et la broche où elle est. Donnez ici un Index à une nouvelle sonde.
 

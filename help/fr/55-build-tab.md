@@ -43,7 +43,7 @@ Une copie pâle du Tab où va votre construction s'affiche derrière tout sur le
 
 Le Build Tab montre trois zones en pointillé, chacune avec son nom dans son coin en bas à droite :
 
-- **Widget Reservation Area** (zone réservée aux Widgets) sur le côté gauche : les Widgets du Tab et les commandes manuelles, l'un sous l'autre.
+- **Widget Reservation Area** (zone réservée aux Widgets) sur le côté gauche : les Widgets du Tab et les commandes manuelles, côte à côte en rangées sur toute la zone. Les affichages au-dessus des cuves ne se chevauchent jamais : celui qui en couvrirait un autre se déplace du plus petit écart libre.
 - **Vessel Reservation Area** (zone réservée aux cuves) en haut, à sa droite : les cuves, de gauche à droite. Une nouvelle cuve (🔨 Build a Vessel, ou un Template de cuve) va ici, à droite des cuves déjà sur son Tab.
 - **Manifold Area** (zone du collecteur) sous les cuves : les pompes et le collecteur.
 
