@@ -2059,7 +2059,10 @@ answers and changes nothing until **✔ Finish**.
   down beside the stove. Hose, Transfer Pump, hose: the pump (named Transfer Pump) beside the stove, both hoses joined to it. The
   Gravity Pre-Made choices: the pot over its line, its hose beside the stove; with no pump, no Return line or valve (the Tap Water
   choice keeps its Return, the tap fills the pot through it, its hose over the rim); the valves named "To Fermentor", "Tap Water Valve",
-  "<pot Label> Return". The kept Build note never lies over an open dialog.
+  "<pot Label> Return". The kept Build note never lies over an open dialog. No Outlet, then a 5.8 choice that joins to the Spigot (any
+  but Draw my Own; OakBarn Brewery, 2027-01-01: "a blue pop up to which is correct"; "the no drain and manifold later is a user bug we
+  need to take care of"): a blue pop-up asks Which is correct?, "My pot has a Spigot" (first, the last answer) or "No Outlet: pick another
+  Manifold" (the pick is taken away); ✕ changes nothing, and Save and Build all asks again (Rule 10.14: the user picks).
 - **Volume worked out** (OakBarn Brewery, 2027-01-01: "Volume worked out 2 decimals please"): the Volume Skynet works out from the
   Diameter and Height, and the safe volume above an element, show 2 decimals everywhere (Interview and Build Tab).
 - **Close · ✕** (OakBarn Brewery, 2026-11-26, typos fixed: "Close Button 1 - 3: Red Popup that 1 - 3 must be completed first. After
@@ -13643,6 +13646,7 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 2.75: One Pot brewer: one Transfer Pump question, no Fermentor Room page, hose choices on 5.8; a line under each 5.8 choice.
 - 2027-01-01: Rule 2.75: his Automation rule (Skynet controlled items out, manual items stay), ESP32 paragraph + guide link, 5.4 paragraph.
 - 2027-01-01: Rule 2.75: without Automation only Manual pumps and a hose fill time on 5.2; Volume worked out shows 2 decimals.
+- 2027-01-01: Rule 2.75: One Pot No Outlet, then a Manifold on its Spigot: a blue pop-up asks which is correct (Fritz's picture, PR1125 build).
 - 2027-01-01: Rule 2.75: One Pot build: Spigot with its IP and Manual Valve, new stove pictures (322 to 325) with the pot on them, one hose beside the stove, pump hoses joined, Gravity with no Return when no pump, plain valve names.
 - 2027-01-01: Rule 2.75: 6.1 drops its No Automation choice (the 3.1 Tick Box decides it); an older saved No Automation starts 3.1 unticked.
 - 2027-01-01: Rule 2.75: Automation Tick Box on 3.1; unticked = no Skynet Control? ticks and no Interface step (second exception to no auto skip).
