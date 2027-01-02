@@ -3340,6 +3340,12 @@ Processes and Schemas. (2026-10-27)
 Editor, to set its `.attribute`. **Skynet names are fixed** and are never changed (only while building Skynet). **Any name a Process
 could use changes only with ✏ Change name** (Rule 3.6: the Processes follow). Exceptions: **User Template names** (only for picking
 one; renaming changes nothing in a Process), and picture paths / graphic file names (handled later).
+**A bad name opens its field, in one click** (OakBarn Brewery, 2027-01-02: "bring up the field where I can change it (one click rule)"):
+when Save layout finds a new name the Brain would refuse (for example 1_Vessel, which starts with a number), the Name Change pop-up
+opens at once on that item (its Tab shown, the item picked), saying what is wrong, with the fix as its Suggested Name (Vessel_1: a
+number at the start moves to the end). ✖ Cancel stops the Save. A vessel's Label in 🔨 Build a Vessel and the Setup Interview must
+start with a letter before Next ("that should have been mandatory in the Build Vessels dialogs"), and Skynet never makes a name that
+starts with a number from a Label.
 **A locked Name box says so** (OakBarn Brewery, 2026-11-24: "On the Tab Property Menu, the Name has the focus but cannot be edited
 here. The inner blue focus ring should be red and maybe lead by the name by the Do Not Enter icon. If anyone clicks into the field, it
 would have a pop-up 'Do you want to change the Name of the Tab?' If yes, same as clicking the Change name button"): in every Properties
@@ -13670,3 +13676,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.
 - 2027-01-01: Added Rule 5.56 The Spigot is on the Build Tab lists (OakBarn Brewery: "add spigot (with IP) to list"; "Yes" to Add equipment ➕ too): a Manual Valve Widget on a front elbow with two IPs (valve middle on the pot's outlet IP, spout for a hose), Label spigot_n, on Add Widget > Manual, Add equipment ➕ and Add Device > Valves. Help 2 (and French). (thread "Add Spigot to Build Tab list")
 - 2027-01-01: Rule 6.20 (OakBarn Brewery OK'd one very generic wiring caveat): OneWire Probes tab and Help 234 (and French) say to check every wire against the maker's papers; Arduinos and boards like them are easy to fry by mixing up ground and 5 V.
+- 2027-01-02: Rule 3.11 note (OakBarn Brewery: "bring up the field where I can change it (one click rule)"; "that should have been mandatory in the Build Vessels dialogs"): a bad new name on Save layout opens the Name Change pop-up on that item with the fix suggested; a vessel Label must start with a letter before Next. (thread "Fix bad names in one click")
