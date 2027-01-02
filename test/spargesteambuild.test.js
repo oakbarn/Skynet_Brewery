@@ -83,7 +83,7 @@ assert.match(app, /let left = BUILD_AREAS\.vessel\.x;/); assert.match(app, /let 
 assert.match(app, /function drawBuildAreas\(\)/); assert.match(app, /function drawBuildMark\(\) \{\n  drawBuildAreas\(\);/);
 for (const word of ['Widget Reservation Area', 'Vessel Reservation Area', 'Manifold Area']) assert.ok(app.includes(`'${word}'`), word);
 assert.match(app, /x: vesselAreaX\(w\.workspace, g\), y: BUILD_AREAS\.vessel\.y \+ 40/); assert.match(app, /workspace: tab, x: vesselAreaX\(tab\), y: BUILD_AREAS\.vessel\.y \+ 40/);
-assert.match(app, /if \(t\[0\] !== 'f'\) Object\.assign\(w, \{ x: BUILD_AREAS\.widget\.x, y: widgetAreaY\(draft\.elements, w\.workspace\) \}\);/);
+assert.match(app, /if \(t\[0\] !== 'f'\) widgetAreaPut\(w, draft\.elements, \(buildWs\(\) \|\| toBuild\(\)\)\?\.name \|\| w\.workspace\);/);      // in the Widget Reservation Area (in rows since 2027-01-01)
 // the Sparge Return's Manual Ball Valve under its Elbow: its handle toward the vessel (OakBarn Brewery, 2026-12-06: "Handle was on wrong side")
 assert.match(app, /put\('valve', \{ mv: POT_MV_SIDE, px: VL, \.\.\.\(elbow && out < 0 \? \{ mvFlipH: false, mvFlipV: true \} : \{\}\) \}\)/);
 assert.match(app, /if \(v\.mvFlipH !== undefined \|\| v\.mvFlipV !== undefined\) Object\.assign\(m, \{ mvFlipH: !!v\.mvFlipH, mvFlipV: !!v\.mvFlipV \}\);/);
