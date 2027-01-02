@@ -5246,10 +5246,11 @@ the valve (put it on the pot's outlet IP) and **end 2** at the bottom of the elb
 spigot_1, spigot_2 ... and its Type code is MV (wgt_MV_spigot_1_BU). It is on **Add Widget > Manual**, on **Add equipment ➕** (before the
 Sparge Arm) and on **Add Device > Valves** (after the Tap Water Valve). Made on the 🔨 Build Tab (Rule 4.1); its Picture can be changed in
 its Properties like any Manual Valve. Help 2 (and French). The BruControl Import makes none by itself; nothing changes there.
-- **On a vessel it is in proportion to the vessel** (Rule 5.29; 2027-01-02, a Spigot on the Brew House drawn nearly as big as its pot):
-  a Spigot, or any Manual Valve, joined IP to IP on a vessel's opening takes the size of the vessel's own valves on a normal Tab, and its
-  joined end stays on the vessel's IP. On the Build Tab it is drawn as the manifold's valves are. A vessel with no valves of its own has
-  nothing to take the size from, so the valve stays full size there.
+- **On a vessel it is in proportion to the vessel** (Rule 5.29; OakBarn Brewery, 2027-01-02: "it was enlarged as normal on the build tab.
+  On a normal tab it needs to be proportional"): a Spigot standing on a vessel (a pot with no outlet has no IP to join it to), or any
+  Manual Valve joined IP to IP on a vessel's opening, is drawn on a normal Tab at the size of the vessel's own valves, or at 30% of its pipe
+  size when the vessel has none. It stays that size through Finish Build, Save layout and a reload. On the Build Tab it is drawn as the
+  manifold's valves are. A joined end stays on the vessel's IP, and a hose on its spout stays on the spout.
 
 ## 6. Devices, connections and safety
 
@@ -13675,3 +13676,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Added Rule 5.56 The Spigot is on the Build Tab lists (OakBarn Brewery: "add spigot (with IP) to list"; "Yes" to Add equipment ➕ too): a Manual Valve Widget on a front elbow with two IPs (valve middle on the pot's outlet IP, spout for a hose), Label spigot_n, on Add Widget > Manual, Add equipment ➕ and Add Device > Valves. Help 2 (and French). (thread "Add Spigot to Build Tab list")
 - 2027-01-01: Rule 6.20 (OakBarn Brewery OK'd one very generic wiring caveat): OneWire Probes tab and Help 234 (and French) say to check every wire against the maker's papers; Arduinos and boards like them are easy to fry by mixing up ground and 5 V.
 - 2027-01-02: Rule 5.56 CHANGED: a Spigot or any Manual Valve joined IP to IP on a vessel's opening takes the size of the vessel's own valves on a normal Tab (Rule 5.29); its joined end stays on the vessel's IP. (thread "Add Spigot to Build Tab list")
+- 2027-01-02: Rule 5.56 CHANGED again (OakBarn Brewery: "On a normal tab it needs to be proportional"): a Spigot standing on a vessel with no outlet counts as on it too; with no valves of its own to copy, the vessel's valves are 30% (Rule 5.29); kept through Save layout and reload; a hose on the spout follows it.
