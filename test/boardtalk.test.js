@@ -68,3 +68,19 @@ assert.equal(b.answerSec, 3); assert.equal(b.baud, undefined, 'no Baud: Skynet\'
 assert.ok(JSON.stringify(r).includes('BruControl logging was on for Brewery'));
 console.log('board talk tests passed');
 await import('./alarmoutputs.test.js');
+
+// Board Talk on a 3.3 V board (Fritz's ESP32, 2027-01-02: "172 of 1023 (about 0.84 V)" used the 5 V scale) and GPIO names (Rule 2.91)
+{
+  const { BOARD_INFO } = await import('../public/boards.js');
+  const o = b => ({ volts: BOARD_INFO[b].volts, label: BOARD_INFO[b].label });
+  assert.match(explainLine('A 4 172', 'in', o('esp32')), /about 0\.55 V/, 'an ESP32 reads 0-1023 as 0-3.3 V');
+  for (const b of ['grandCentral', 'featherM0', 'esp8266']) assert.match(explainLine('A 4 172', 'in', o(b)), /about 0\.55 V/, b + ' is a 3.3 V board');
+  assert.match(explainLine('A 4 172', 'in', o('mega')), /about 0\.84 V/, 'a Mega stays 5 V');
+  assert.match(explainLine('A 4 172'), /about 0\.84 V/, 'no board: 5 V as before');
+  assert.equal(explainLine('DO 13 1', 'in', o('esp32')), 'GPIO\u00a013 ON (the board says it is done).');
+  assert.equal(explainLine('DO 13 1', 'in', o('mega')), 'Pin 13 ON (the board says it is done).');
+  assert.match(explainLine('DI 4 1', 'in', o('esp32')), /^Input GPIO\u00a04 reads ON/);
+  const app = (await import('node:fs')).readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.equal(app.split("explainLine(l.line, l.dir === 'in' ? 'in' : 'out', talkOpts(name))").length, 3, 'both Board Talk lists pass the board');
+  console.log('Board Talk 3.3 V and GPIO words ok');
+}
