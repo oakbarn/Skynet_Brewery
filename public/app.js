@@ -2621,6 +2621,10 @@ const TAP_PIC = 'Images/Skynet/Valves/Tap_Water_Valve_Hose_Bib.svg';
 const isTapMv = g => isMv(g) && g.image === TAP_PIC;
 // the Label a new Tap Water Valve starts with (Rule 18.15): tap_water_n, the next number not used as a Label or Name
 const roLabel = all => { const used = new Set(all.flatMap(x => [x.label, x.name])); let n = 1; while (used.has('ro_valve_' + n)) n++; return 'ro_valve_' + n; };
+// the Spigot (OakBarn Brewery, 2027-01-01: "add spigot (with IP) to list"): a Manual Valve Widget on a front elbow, the valve a One Pot's
+// outlet has (Rule 5.56): its first IP (center) goes on the pot's outlet IP, its spout (the elbow's bottom end) is the second, for a hose
+const SPIGOT_PIC = 'Images/Skynet/Valves/Manual_Ball_Valve_Front_Elbow_Closed.svg';
+const spigotLabel = all => { const used = new Set(all.flatMap(x => [x.label, x.name])); let n = 1; while (used.has('spigot_' + n)) n++; return 'spigot_' + n; };
 const tapLabel = all => { const used = new Set(all.flatMap(x => [x.label, x.name])); let n = 1; while (used.has('tap_water_' + n)) n++; return 'tap_water_' + n; };
 // Orientation and Left / Right of a Manual Valve Widget (OakBarn Brewery, 2026-11-18, "Panel Update Final 1" #5: "Orientation (Vertical,
 // Horizontal) and Left Right"; Rule 18.45). Horizontal: Right is the picture as drawn, Left is it mirrored. Vertical: the handle points
@@ -9205,6 +9209,7 @@ const MANUAL_GLYCOL_ROW = ['Manual Glycol Chiller (Widget, no Port: its own ther
 const MANUAL_VALVE3_ROW = ['3 Way Valve (Widget, no Port: you turn its lever by hand and confirm; Off = In to A, On = In to B)', () => addManualHand(MANUAL_VALVE3_TYPE)];
 const MANUAL_BURNER_ROW = ['Gas Burner (Widget, no Port: you light it by hand and confirm)', () => addManualHand(MANUAL_BURNER_TYPE)];
 const MANUAL_IGNITER_ROW = ['Gas Igniter (Widget, no Port: you spark it by hand and confirm)', () => addManualHand(MANUAL_IGNITER_TYPE)];
+const SPIGOT_ROW = ['Spigot (a Manual Valve Widget on a front elbow: its IP on the pot\'s outlet, a hose on its spout)', () => addIpFit('manualValve', 'spigot')];      // Rule 5.56
 const RO_VALVE_ROW = ['RO Valve (Reverse Osmosis water filter valve: a Manual Valve Widget, only a click opens or closes it)', () => addIpFit('manualValve', 'ro')];
 const MANUAL_AIO_ROW = ['All in One (BrewZilla, Grainfather, Anvil Foundry ...: you set it by hand)', () => addAllInOne()];
 // the DigiBoil is an electric Kettle, not an All in One (OakBarn Brewery, 2026-12-24: "It is more like a external HLT or Boil Kettle rather
@@ -9226,6 +9231,7 @@ const DEV_TYPES = () => [
     // Igniter"; the same creation flow on both, 2026-11-28): the Gas Valve IS the Burner, its Igniter built in
     ['Gas Burner (one Bundle: its Gas Valve, Igniter and Method; or Integrated)', 'gasBurner', 'GasValve'], am('➕ New User Defined Proportional Valve'), ['Manual Valve (Widget, no pin: only a click opens or closes it)', () => addIpFit('manualValve')],
     ['Tap Water Valve (household hose bib: a Manual Valve Widget, only a click opens or closes it)', () => addIpFit('manualValve', 'tap')],
+    SPIGOT_ROW,
     ['Manual ' + MANUAL_VALVE3_ROW[0], MANUAL_VALVE3_ROW[1]], RO_VALVE_ROW, ['Manual ' + MANUAL_BURNER_ROW[0], MANUAL_BURNER_ROW[1]],
     ...MF_ROWS()]],      // Valve Tees and Supply Manifolds (Rule 5.35): also in Elbows, Tees … on the Edit layout bar
   // OakBarn Brewery's markup ("Update Panel", 2026-11-15, Panel Updates Sandbox entries 3 and 4): each row makes ONE Heating Element that
@@ -9267,9 +9273,9 @@ const WGT_TYPES = () => [
     [withCode(MANUAL_VALVE3_ROW[0], WIDGET_TYPE_IDS.manualValve3), MANUAL_VALVE3_ROW[1]], [withCode(MANUAL_BURNER_ROW[0], WIDGET_TYPE_IDS.manualBurner), MANUAL_BURNER_ROW[1]],
     [withCode(MANUAL_IGNITER_ROW[0], WIDGET_TYPE_IDS.manualIgniter), MANUAL_IGNITER_ROW[1]], [withCode(RO_VALVE_ROW[0], 'MRO'), RO_VALVE_ROW[1]],
     MANUAL_AIO_ROW,      // a vessel: it keeps the name its Label gives it
-    [withCode('Tap Water Source Valve (household hose bib Manual Valve Widget)', 'TWV'), () => addIpFit('manualValve', 'tap')]]],
+    [withCode('Tap Water Source Valve (household hose bib Manual Valve Widget)', 'TWV'), () => addIpFit('manualValve', 'tap')], [withCode(SPIGOT_ROW[0], 'MV'), SPIGOT_ROW[1]]]],
   ['fittings', 'Fitting (elbows, tees, crosses, reducers, IPs, couplings and caps)', [...TC_FIT_ROWS(), ...FIT_ROWS()]],
-  ['equipment', 'Equipment (chillers, filters, Sparge Arm, Steam Slayer)', EQUIP_ROWS()],
+  ['equipment', 'Equipment (chillers, filters, Sparge Arm, Steam Slayer)', EQUIP_ROWS().filter(r => r !== SPIGOT_ROW)],      // the Spigot is in Manual above (once in this list)
   ['vessel', 'Vessel (Plain Vessel, Wort Grant)', [['Plain Vessel (a plain stainless pot, then its parts) ...', () => vesselBuilder()], GRANT_ROW]],
   ['gGlobal', 'gGlobal variables', amGroup('gGlobal').map(r => [r[0], () => addThing(r[1], r[2], r[3])])],
 ];
@@ -9294,7 +9300,7 @@ const EQUIP_NAMED = [['Counterflow chiller', 'Counterflow_Chiller'], ['Counterfl
 const EQUIP_BLANK = ['pchiller', 'ccoil', 'trub', 'grant'];
 const EQUIP_ROWS = () => [...EQUIP_NAMED.filter(([, n]) => tplOf('vessel', n)).map(([t, n, extra]) => [t, () => vesselToBuild(tplOf('vessel', n), extra)]),
   ...Object.entries(VESSELS).filter(([k]) => k !== 'vessel' && !EQUIP_BLANK.includes(k) && !['eqTee', 'eqElbow90', 'eqElbow45', 'eqCross'].includes(k)).map(([k, t]) => [t, () => addEquipment(k)]),
-  ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')], TABLINK_ROW];      // the Manifold from a grid is a User Template now (Vessel, Rule 1.12a)
+  SPIGOT_ROW, ...EQUIP_PIECES.filter(([, n]) => tplOf('fitting', n)).map(([t, n]) => [t, () => addTcFit(n)]), ['Open IP', () => addIpFit('point')], TABLINK_ROW];      // the Manifold from a grid is a User Template now (Vessel, Rule 1.12a)
 // Vessel (OakBarn Brewery, 2026-12-20: "Vessels are in a different category as they are not widgets or devices but a
 // chimera"; "Chimera: Vessels, Chimera: Skynet Template, Chimera: User Template"; "a Manifold from Grid is a User Template"; "Some Skynet
 // Templates will be either a Bundle or Chimera based on the mixed rule"; the list named Vessels and Templates: "Yes"; Rule 1.12a): out of
@@ -16261,6 +16267,7 @@ function addIpFit(fit, kind, more = null) {      // more: set on it (the picture
   // a new Manual Valve starts as the Manual Ball Valve with its handle (OakBarn Brewery, 2026-12-30: "the original default should be the
   // valve with a handle"; Rule 5.15); the plain drawn valve stays in its Picture list
   if (fit === 'manualValve' && !kind) g.image = MF_MANUAL_PIC;
+  if (kind === 'spigot') { g.image = SPIGOT_PIC; g.label = spigotLabel(draft.graphics); }      // the Spigot (Rule 5.56)
   if (more) Object.assign(g, more);
   draft.graphics.push(g); giveName(g, draft.graphics); sel = { kind: 'gfx', id: g.id }; renderWs(); editItem('gfx', g.id);
 }

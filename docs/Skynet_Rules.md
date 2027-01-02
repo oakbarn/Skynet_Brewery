@@ -5239,6 +5239,14 @@ added, Motorized or Manual) one at a time.
   walk. With more vessels than the Manifold has, their valves are listed as Not in this Manifold.
 - 🎯 Place my valves in a valve place's Properties starts it again on any Tab with Pre-Made valve places (the samples included).
 
+5.56 **The Spigot is on the Build Tab lists** (OakBarn Brewery, 2027-01-01, word for word: "add spigot (with IP) to list"; "Yes" to it
+also being under Add equipment ➕). A **Spigot** is a Manual Valve Widget (only a click opens or closes it, Rule 1.28) with the Manual
+Ball Valve on a front elbow picture: the valve a pot's outlet has, as the One Pot's Spigot. It has two IPs: **end 1** in the middle of
+the valve (put it on the pot's outlet IP) and **end 2** at the bottom of the elbow, its spout (a hose joins there). Its Label starts
+spigot_1, spigot_2 ... and its Type code is MV (wgt_MV_spigot_1_BU). It is on **Add Widget > Manual**, on **Add equipment ➕** (before the
+Sparge Arm) and on **Add Device > Valves** (after the Tap Water Valve). Made on the 🔨 Build Tab (Rule 4.1); its Picture can be changed in
+its Properties like any Manual Valve. Help 2 (and French). The BruControl Import makes none by itself; nothing changes there.
+
 ## 6. Devices, connections and safety
 
 6.1 **One Interface Port, one Device** (Fritz, 2026-11-07: "That means the is a Limit of One Interface Port to one Device. Another
@@ -13660,4 +13668,5 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Rule 17.33 CHANGED (OakBarn Brewery: Campden "only for chlorine and [chloramines]"; "Campden as suggested"): the No Boil Water pick Tap water with a Campden tablet is now boiled and cooled too, the tablet first; new Process value skn_rcp_No_Boil_Water_Boil. Help 99, 100 (and French).
 - 2027-01-01: Rule 2.75 CHANGED (Claude's pick under Fritz's "use your recommendation", OakBarn rehearsal): the Widget Reservation Area fills in rows, not one under the other, so a big import does not make Finish Build shrink the whole build; readouts over the vessels never lie on each other (Save and Build all, Finish Build).
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.
+- 2027-01-01: Added Rule 5.56 The Spigot is on the Build Tab lists (OakBarn Brewery: "add spigot (with IP) to list"; "Yes" to Add equipment ➕ too): a Manual Valve Widget on a front elbow with two IPs (valve middle on the pot's outlet IP, spout for a hose), Label spigot_n, on Add Widget > Manual, Add equipment ➕ and Add Device > Valves. Help 2 (and French). (thread "Add Spigot to Build Tab list")
 - 2027-01-01: Rule 6.20 (OakBarn Brewery OK'd one very generic wiring caveat): OneWire Probes tab and Help 234 (and French) say to check every wire against the maker's papers; Arduinos and boards like them are easy to fry by mixing up ground and 5 V.
