@@ -2900,5 +2900,6 @@
  "Add the ready-made Skynet Shortcut on this phone": "Ajouter le Raccourci Skynet tout prêt sur ce téléphone",
  "Siri Shortcuts": "Siri Shortcuts (raccourcis Siri)",
  "Download a list of every Interface and Port in use, with each one's Name and Label, as a CSV file.": "Télécharger la liste de chaque interface et port utilisé, avec son nom et son Label, en fichier CSV.",
- "Download every Interface and Port in use as a CSV file, as this table shows them now.": "Télécharger chaque interface et port utilisé en fichier CSV, tels que ce tableau les montre maintenant."
+ "Download every Interface and Port in use as a CSV file, as this table shows them now.": "Télécharger chaque interface et port utilisé en fichier CSV, tels que ce tableau les montre maintenant.",
+ "Sends this board the name and password of your WiFi over its USB cable, and shows the address it gets. Then Skynet can switch this Interface to WiFi with that address. The board must be plugged in and connected, with the Skynet firmware.": "Envoie à cette carte le nom et le mot de passe de votre WiFi par son câble USB, et montre l'adresse qu'elle reçoit. Skynet peut ensuite passer cette Interface en WiFi avec cette adresse. La carte doit être branchée et connectée, avec le firmware Skynet."
 }
