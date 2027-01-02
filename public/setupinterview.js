@@ -3184,6 +3184,10 @@ export function answerError(q, v, a) {
   // it names the vessel and every Device on it (Rule 3.1)
   if (q.lbl && !String(a?.[q.lbl] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
   if (q.kind === 'vesselbox' && a && !String(a[q.vessel + 'Label'] ?? '').trim()) return 'Type a Label for this vessel first: it names the vessel and its Devices.';
+  // ... and starts with a letter (OakBarn Brewery, 2027-01-02: a Label of 1 made the name 1_Vessel, refused only at Save layout; "that should
+  // have been mandatory in the Build Vessels dialogs"): a Process reads a name that starts with a number as a number
+  { const l = String(a?.[q.lbl || (q.kind === 'vesselbox' ? q.vessel + 'Label' : '')] ?? '').trim();
+    if (l && !/^\p{L}/u.test(l)) return `The Label "${l}" must start with a letter: it names the vessel, and a Process reads a name that starts with a number as a number. For example: ${(m => m?.[2] ? `${m[2]} ${m[1].trim()}` : `Vessel ${l}`)(l.match(/^([^\p{L}]+?)[\s_~-]*(\p{L}.*)$/u))}.`; }
   // every Label in the Setup Interview is a must (OakBarn Brewery, 2026-12-06: "ALL Labels in the interview are mandatory. Pump is not right now")
   if (q.kind === 'pumpbox' && a && !String(pumpBoxOf(a, q.pump).label ?? '').trim()) return 'Type a Label for this pump first (1. Label): it names the pump.';
   if (q.kind === 'vesselbox' && a) { let w = null; try { w = interviewPot(a, q.vessel); } catch { }

@@ -49,6 +49,16 @@ export const plainName = n => {
   return s;
 };
 
+// A fix for a name that starts with a number or a mark (OakBarn Brewery, 2027-01-02: "bring up the field where I can change it",
+// one click): the number moves to the end, so 1_Vessel becomes Vessel_1 (and 2 Mash Tun becomes Mash~Tun_2); any other bad mark
+// is fixed the plainName way. Used for the Suggested Name of the Name Change pop-up on Save layout and when Skynet makes a name.
+export const startFix = n => {
+  const s = String(n ?? '').trim(); if (/^[A-Za-z_]/.test(s)) return plainName(s);
+  const m = s.match(/^([^A-Za-z]+?)[\s_~-]*([A-Za-z].*)$/);
+  if (m) { const lead = m[1].trim().replace(/[^A-Za-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); return plainName(lead ? `${m[2]}_${lead}` : m[2]); }
+  return plainName(s);
+};
+
 // The Process language's own words (Help 22, Reserved words): none can be a name. test/null.test.js checks this matches lib/engine.js.
 export const PROCESS_WORDS = new Set(('if elseif else endif goto goline sleep delay wait start stop reset print show send_db dbsend send_db_group start_db_group stop_db_group new ' +
   'play step restart lock_equipment unlock_equipment ask check_equipment move_probe calibrate_probe close_all_valves open_all_valves open_valve close_valve all_pumps_off all_heaters_off import_recipe ' +
