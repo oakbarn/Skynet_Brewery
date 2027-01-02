@@ -92,7 +92,10 @@ export const POT_SIGHT = [['left', 'Left'], ['right', 'Right'], ['none', 'None']
 export const POT_VOLSENSOR = [['right', 'Back Low Right'], ['left', 'Back Low Left'], ['back', 'Back Low Center'], ['none', 'None']];
 // what a vessel is Used for: the Setup Interview's list (Rule 2.75), also the Importer's Vessels page ticks (Rule 15.4)
 export const VESSEL_USES = [['bk', 'Boil Kettle (BK)'], ['hlt', 'Hot Liquor Tank (HLT)'], ['bkhlt', 'BK and HLT'], ['mlt', 'Mash Tun (MLT)'], ['biab', 'BIAB'], ['aio', 'All in One'], ['other', 'Other']];
-export const POT_HEAT = [['element', 'Electric Heating Element(s)'], ['gas', 'Gas Burner'], ['none', 'Not heated']];
+// the Stove Tops too (OakBarn Brewery, 2027-01-01, his Build a Vessel picture: "stove top gas and electric?"): the pot stands on the stove,
+// drawn Off and On as in the One Pot's pictures
+export const POT_HEAT = [['element', 'Electric Heating Element(s)'], ['gas', 'Gas Burner'], ['electricstove', 'Electric Stove Top'], ['gasstove', 'Gas Stove Top'], ['none', 'Not heated']];
+export const POT_STOVES = ['electricstove', 'gasstove'];
 // where a Heating Element goes in: any place of the Vessel Layout, Front or Back, the usual ones first (OakBarn Brewery, 2026-12-14, 804 test
 // 4.27 picture: "DDLB choices too limited. This one is Back Center Mid Low, so do not restrict so much, it could be almost anywhere"; it
 // was Back Mid Low Right or Left only). The key is the Vessel Layout place (bmlr: Back Mid Low Right); its height is 10C. Heater Height

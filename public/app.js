@@ -103,7 +103,7 @@ import { APPLIANCES, isAppliance, setpointWords, SET_BY, setByOf } from './appli
 import { DIGITAL_INPUT_KINDS, TEMP_PROBE_KINDS, ANALOG_SENSOR_KINDS } from './devicekinds.js';
 import { HYDRO_MODELS, HYDRO_MODEL_KEYS, HYDRO_CONNECTIONS, TILT_COLOR_NAMES, GRAVITY_UNITS, GRAPH_GRAVITY, gravitySeries, hydroModel, hydroConnection, hydroGrey, hydroMissing, hydroClash, readSg } from './hydrometer.js';
 import { VB_FERM, vbFermWant } from './vesselbuilder.js';
-import { isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
+import { POT_STOVES, isDropIn, heaterOther, isHeaterPlace, hermsInVessel, isExternalHerms, POT_TEMPLATE, POT_TEMP_PICK, PROBE4_MORE, HAND_TEMPS, probe4Read, TEMP_READ, TEMP_KIND_TIP, DEF_TEMP_TIP, EXTERNAL_ACK, tempKindOk, POT_VALVES, potFitMotor, POT_OUTLET, POT_OUTLET_TIP, POT_PROBE, POT_PROBE_TIP, POT_TANGENTIAL, POT_TANGENTIAL_TIP, POT_SIGHT, POT_VOLSENSOR, POT_HEAT, POT_HEATER, POT_GAS, POT_IGNITER, POT_GAS_WARNING, POT_SPARGE, POT_SPARGE_SHUT, POT_HERMS, POT_HERMS_MAT, POT_HERMS_IN, potHermsKeys, POT_SPARGE_TEE, POT_STEAM, STEAM_PICKS, steamPickOf, steamPickRead, steamRd, POT_IP_TYPES, POT_TEMP, POT_TEMP_MOUNT, POT_FLOAT_LOC, POT_FLOAT_NC, potIsMash, potStart, potSpots, potFreePlaces, potProblems, potSvg, potAspect, potWalls, spargeTeeProbe, spargeTeeLong } from './vesselpot.js';
 import { MG, MG_CODES, MG_PALETTE, mgPicOf, mgKind, mgWord, mgNodeAt, mgCornerAt, mgNew, mgAddNode, mgMoveToGrid, mgAddLine, mgDelNode, mgDelLine, mgProblems, mgPlan, mgSpread, mgSvg, mgLabel, mgToFile, mgFromFile, mgSetDir, MG_DIR_CODES, mgPrefill, mgFitTurns, mgBare, mgLinesOf } from './manifoldgrid.js';      // the Manifold Grid (Rule 5.48)
 import { VB_GENERAL, vbUserType, vbRealGallons, VB_PIECE_TPL, VB_OPENING_WORD, vbPieceList, vbChainClean, vbChainProblems } from './vesselbuilder.js';
 import { forShow, toMetric } from './unitconvert.js';
@@ -10849,7 +10849,10 @@ async function buildBrewery(a, how) {
     else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, (buildWs() || toBuild())?.name || w.workspace); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
-  for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
+  for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'], bh = vesselBoxClean(a[tg + 'Box'])?.heat;
+    // 10. How Heated changed on the box (2027-01-01): a Stove Top picked there is that stove, by hand; anything else there takes the stove away
+    if (POT_STOVES.includes(bh) && bh !== heat) { manualCtl(tg, (POT_HEAT.find(([k]) => k === bh)?.[1] || 'Stove Top'), null, false, STOVE_PICS[bh]); continue; }
+    if (bh && POT_STOVES.includes(heat) && !POT_STOVES.includes(bh)) continue;
     if (heat in HEAT_SKY_START && !heatSkyOn(a, tg, heat)) manualCtl(tg, (VESSEL_HEATS.find(([k]) => k === heat)?.[1] || 'Heat').replace(/\n/g, ' '), null, MANUAL_BURNER_HEATS.includes(heat), STOVE_PICS[heat] || null); }
   for (let n = 1; n <= (fermentorCountOf(a.fermentorCount) || 0); n++) { const c = a[`f${n}Cool`];
     if ((c in COOL_SKY_START || c === 'peltier') && !fermSkyOn(a, n)) manualCtl(`f${n}`, (FERMENTOR_COOLS.find(([k]) => k === c)?.[1] || 'Cooling'), MONITOR_NOTE); }
@@ -15406,6 +15409,12 @@ function potBuild(t, w, quiet = false) {      // quiet: the Setup Interview's Bu
     if (openings.sparge) potSpargeBuild(g, w);
     if (w.steam && w.steam !== 'none') potSteamBuild(g, w);
     if (w.sight !== 'none') potSightGlass(g, w);
+    // a Stove Top (OakBarn Brewery, 2027-01-01, his Build a Vessel picture: "stove top gas and electric?"): the stove right under the pot, a
+    // Manual control with its Off and On pictures, as the Interview's One Pot builds it (the Interview's Build all puts its own, quiet)
+    if (!quiet && STOVE_PICS[w.heat]) { const sw = Math.max(60, Math.round((+g.w || 200) * STOVE_WIDER)), sh = Math.round(sw * STOVE_ASPECT), st = STOVE_PICS[w.heat];
+      const e = { type: 'switch', label: `${g.label || g.name} ${POT_HEAT.find(([k]) => k === w.heat)?.[1] || 'Stove Top'}`, workspace: g.workspace, confirmation: true,
+        imageOff: st.off, imageOn: st.on, w: sw, h: sh, x: Math.round((+g.x || 0) + ((+g.w || sw) - sw) / 2), y: Math.round((+g.y || 0) + (+g.h || 0)), hideValue: true, hideName: true, stoveTop: true };
+      e.name = widgetSuggestion(e); autoNamed.add(e); stackNew(e); draft.elements.push(e); }
     // built by hand where other vessels are already drawn smaller (Save and Build all): the same size as they are, bundled
     if (!quiet) { const was = new Set(keep.graphics.map(x => x.id)), wasE = new Set(keep.elements.map(e => e.name));
       vesselLikeOthers(g, [...draft.graphics.filter(x => !was.has(x.id) && x !== g), ...draft.elements.filter(e => !wasE.has(e.name))]); }
@@ -26516,6 +26525,8 @@ async function setupInterview({ first = false, fresh = false, again = false, ves
               for (const [pk, f] of Object.entries(BOX_HEATER_OF)) if (pt[pk] && isHeaterPlace(work[f]) && work[f] !== pt[pk] && !spotTakenBy(pt, work[f], pk)) { pt[pk] = work[f]; ch = true; }
               if (ch) a[v + 'Parts'] = pt; }
             placeLock(box);
+            // 10. How Heated on a Stove Top: the pot stands on that stove in its pictures; another pick takes the stove away (2027-01-01)
+            if (POT_STOVES.includes(work.heat)) work.base = work.heat; else if (POT_STOVES.includes(work.base)) work.base = '';
             if (work.steam && work.steam !== 'none' && work.steamFit) a[v + 'SteamValve'] = work.steamFit;      // the Manual Valves page's Steam row too, like a clone
             a[v + 'Box'] = vesselBoxDiff(work, base) || '';
             a[v + 'Label'] = String(work.label ?? '');

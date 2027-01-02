@@ -2454,6 +2454,11 @@ answers and changes nothing until **✔ Finish**.
   **Cleanout Door on a Mash Tun (ADDED 2026-12-31, OakBarn Brewery: "we need to add a clean out door to the mash tun as well"):** a part
   on a Mash Tun's parts page only, placed like the others (starts Front Low Right), on the Vessel Layout, kept on the built vessel as
   `cleanout`; a door, not an IP. Help 248.
+  **Stove Tops on the vessel box (ADDED 2027-01-02, OakBarn Brewery, his Build a Vessel picture: "stove top gas and electric?"):** 10. How
+  Heated on every vessel box, 🔨 Build a Vessel included, has Electric Stove Top and Gas Stove Top besides Electric Heating Element(s), Gas
+  Burner and Not heated. A Stove Top picked on How is it heated? starts there (it showed Not heated before). The pot is drawn standing on
+  the stove; the build puts the stove right under the pot as a Manual control with its Off and On pictures, as the One Pot's. A vessel box's
+  Units and Tab It Goes On show the ⛔ only on hover, as Rule 18.46 says (it showed all the time, a style meant for the pump box).
   **A small fermentor's Airlock and Drain (ADDED 2026-12-31, OakBarn Brewery, his 4.22 and 4.24 pictures):** "so for small fermentors
   AirLock default to ticked, Drain (Ball Valve, Ball Valve with Elbow, Elbow with Ball Valve, Spigot, Integral Valve with elbow) and
   Position Can be Low or Bottom"; "Drain can remain Unclicked"; "there may be some Carboys with spigots"; "for Carboys Unticked";
@@ -13670,3 +13675,4 @@ with graphic proportional to the H & D"). The Vessel Device Builder (Rule 19.5, 
 - 2027-01-01: Added Rule 6.64 Siri and other voice buttons over the web (OakBarn Brewery: "create a totally free siri voice control as a simple no cost solution to voice commands and use the no boil as the test"): `/api/voice/<button>` (step = Step Complete, advance, done, override, alarmoff, acknowledge, valveset, status) with a Voice key that presses only those buttons, plain-text answers Siri says back, Settings > MQTT and voice rows with Copy. Help 275 (and French), 15, 251. Step Complete (`step`) is the first button; Siri is its own ☰ Menu page (always there, no Tick Box), the one exception to Rule 6.18's Use Voice Commands = No. Panel only.
 - 2027-01-01: Added Rule 5.56 The Spigot is on the Build Tab lists (OakBarn Brewery: "add spigot (with IP) to list"; "Yes" to Add equipment ➕ too): a Manual Valve Widget on a front elbow with two IPs (valve middle on the pot's outlet IP, spout for a hose), Label spigot_n, on Add Widget > Manual, Add equipment ➕ and Add Device > Valves. Help 2 (and French). (thread "Add Spigot to Build Tab list")
 - 2027-01-01: Rule 6.20 (OakBarn Brewery OK'd one very generic wiring caveat): OneWire Probes tab and Help 234 (and French) say to check every wire against the maker's papers; Arduinos and boards like them are easy to fry by mixing up ground and 5 V.
+- 2027-01-02: Rule 2.75 CHANGED (OakBarn Brewery, his Build a Vessel picture: "stove top gas and electric?"): 10. How Heated has Electric Stove Top and Gas Stove Top on every vessel box and 🔨 Build a Vessel, the stove drawn and built under the pot; a vessel box's Units and Tab It Goes On show the ⛔ on hover only (Rule 18.46). Help 248.

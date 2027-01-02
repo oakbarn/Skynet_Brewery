@@ -30,7 +30,7 @@
 // the Brewer Levels (Plans section 1): what you brew ON, from the simplest stove top to All Grain Plus. Each level has everything the
 // one below has, and a brewer may always pick a lower one (OakBarn Brewery, 2026-11-17)
 import { GAS_VALVE_TYPES, GAS_VALVE_POWER, IGNITER_10B, INTEGRATED, ignitionKey, burnerPicsOf } from './gasburner.js';
-import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf, spargeTeeProbe, potSpots, potFitMotor } from './vesselpot.js';
+import { potStart, POT_TEMP_PICK, TEMP_READ, isHeaterPlace, heaterOther, VESSEL_USES, steamPickOf, spargeTeeProbe, potSpots, potFitMotor, POT_STOVES } from './vesselpot.js';
 import { TEMP_PROBE_KINDS } from './devicekinds.js';
 import { SAFETY_TEXT, SAFETY_BIG } from './safetyfirst.js';
 import { vbUserType } from './vesselbuilder.js';
@@ -889,7 +889,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   for (const k of Object.keys(p)) if (!partOk(k, use)) delete p[k];      // a part its use does not have (a Steam Slayer on a Mash Tun, 2026-12-27; a Cleanout Door off a Mash Tun, 2026-12-31)
   const cleanout = p.cleanout || '';      // a door, not an IP: kept on the vessel for its Layout
   const vtype = vesselTypeOfUse(a, v), label = String(a?.[v + 'Label'] ?? '').trim() || { mlt: 'MLT', hlt: 'HLT', bk: 'BK', bkhlt: 'BK', biab: 'BIAB' }[use] || 'Vessel';      // the Label typed on its first page (2026-11-30)
-  const simple = v === 'vessel' ? simplePot(a) : '', base = v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noheat' ? heat : '';
+  const simple = v === 'vessel' ? simplePot(a) : '', base = (v === 'vessel' && SIMPLE_HEATS.includes(heat) && heat !== 'noheat') || POT_STOVES.includes(heat) ? heat : '';      // a Stove Top under any vessel (2027-01-01)
   if (simple) { for (const k of Object.keys(p)) delete p[k]; if (simple.startsWith('outletProbe')) p.probe = PART_SPOT.probe; }
   const probe = !p.probe ? 'none' : p.probe[0] === 'b' ? ({ 0: 'backLeft', 1: 'backRight' }[acrossOf(p.probe) < 0.4 ? 0 : acrossOf(p.probe) > 0.6 ? 1 : 2] || 'backCenter')
     : acrossOf(p.probe) < 0.4 ? 'left' : acrossOf(p.probe) > 0.6 ? 'right' : 'centerOut';
@@ -899,7 +899,7 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
     ...(a?.defTempMount === 'direct' ? { tempMount: 'direct' } : {}), gas: ['ng', 'hplp', 'lplp'].includes(a?.defGas) ? a.defGas : '', igniter: IGNITER_PICKS.includes(ignitionKey(a?.defIgniter)) ? ignitionKey(a.defIgniter) : '',      // 10A and 10B start on Default settings' Gas Defaults, else Choose (OakBarn Brewery, 2026-12-18)
     tangential: p.tangential ? sideOfPlace(p.tangential) : 'none', sparge: p.sparge ? sideOfPlace(p.sparge) : 'none', spargeShut: '',      // 11A. Sparge Return starts on Choose, a must with a Sparge Arm (OakBarn Brewery, 2026-12-19)
     steam: p.steamSlayer ? sideOfPlace(p.steamSlayer) : 'none', sight: p.sight || 'none', probe,
-    heat: electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: isHeaterPlace(p.element || (!electric && p.element2)) ? (p.element || p.element2) : 'bmlr',      // where its parts page put it (2026-12-14)
+    heat: POT_STOVES.includes(heat) ? heat : electric || (p.element2 && !gas) ? 'element' : gas ? 'gas' : 'none', heater: isHeaterPlace(p.element || (!electric && p.element2)) ? (p.element || p.element2) : 'bmlr',      // where its parts page put it (2026-12-14)
     // no Manual Valve assumed on the Outlet or Tangential Inlet (OakBarn Brewery, 2026-11-30: "Do not assume a manual valve on an outlet.
     // We will ask later"): the openings are left open until the Manual Valve pages
     ...(simple ? { outletValve: simple.endsWith('Elbow') ? 'mballElbow' : 'mball', tangentialValve: 'none', simplePot: simple } : { outletValve: a?.hsvOutletValve || '', tangentialValve: a?.hsvTangentialValve || '' }) });      // Choose: nothing picked yet (OakBarn Brewery, 2026-12-05: "Why is this not Choose?")
@@ -913,6 +913,8 @@ export function interviewPot(a, v, box = true, taken = null, share = true) {
   // a box saved on Choose ('') picked nothing: the Hot Side Vessel Default (Vessel 1's, Rule 2.81) still fills it (OakBarn Brewery,
   // 2026-12-09, his 4.12 Vessel # 2 picture: "default saved on vessel 1. This is not defaulted")
   const bx = box ? vesselBoxClean(a?.[v + 'Box']) : null; if (bx) { for (const k of ['outletValve', 'tangentialValve']) if (bx[k] === '') delete bx[k]; Object.assign(w, bx); }
+  // 10. How Heated picked on the box: a Stove Top puts the pot on that stove; anything else takes the stove away (2027-01-01)
+  if (POT_STOVES.includes(w.heat)) w.base = w.heat; else if (POT_STOVES.includes(w.base)) w.base = '';
   // 12A. Steam Slayer IP: Choose until picked here or on the Manual Valves page, a must when the vessel has a Steam Slayer (OakBarn Brewery,
   // 2026-12-19: "Steam slayer Mandatory when there is one"); the build still has its 1.5 TC start
   w.steamPick = bx?.steamIp ? steamPickOf(w) : '';
