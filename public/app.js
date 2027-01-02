@@ -10002,7 +10002,9 @@ function gaugeTidy(tab, VR, vessels, only = null) {
   const all = only ? [only] : draft.elements.filter(e => e.workspace === tab && e.gaugeSlot && isGaugeEl(e)); if (!all.length) return 0;
   const vs = vessels.filter(g => g.workspace === tab), cx = o => (+o.x || 0) + (+o.w || 0) / 2;
   const anchored = only ? [] : all.filter(e => e.type === 'temperature' && (+e.y || 0) < Y + H && vs.some(g => Math.abs(cx(e) - cx(g)) < SW / 2));
-  const rest = all.filter(e => !anchored.includes(e)).sort((p, q) => (p.type === 'flowMeter' ? 0 : 1) - (q.type === 'flowMeter' ? 0 : 1) || ((+p.y || 0) >= Y + H) - ((+q.y || 0) >= Y + H) || (+p.x || 0) - (+q.x || 0));
+  // a reading hidden on its Tab (hidden in BruControl, kept hidden on import) last, so the ones that show sit together, no empty place between
+  const hid = e => e.visibility === 'hidden' ? 1 : 0;
+  const rest = all.filter(e => !anchored.includes(e)).sort((p, q) => hid(p) - hid(q) || (p.type === 'flowMeter' ? 0 : 1) - (q.type === 'flowMeter' ? 0 : 1) || ((+p.y || 0) >= Y + H) - ((+q.y || 0) >= Y + H) || (+p.x || 0) - (+q.x || 0));
   const RV = (+draft.workspaces.find(w => w.name === tab)?.width || 1920) - 20;      // as wide as the reading needs, to the Tab's right edge
   const half = e => Math.max(+e.gaugeSlot?.[0] || 0, (+e.w || 170) + 6) / 2 + 2, boxes = anchored.map(e => [cx(e) - half(e), Y, cx(e) + half(e), Y + H]);      // its own grey place, a little apart
   // the vessels (and their Labels above them) and whatever else stands in the rows under the top one
@@ -10034,6 +10036,45 @@ function gaugeTidy(tab, VR, vessels, only = null) {
 // vessels already there
 const vesselAreaX = (tab, me = null) => Math.max(BUILD_AREAS.vessel.x, ...draft.graphics.filter(x => x !== me && x.workspace === tab && eqClass(x) && (+x.x || 0) >= BUILD_AREAS.vessel.x && (+x.y || 0) < BUILD_AREAS.manifold.y).map(x => (+x.x || 0) + (+x.w || 200) + 120));
 const widgetAreaY = (els, tab) => Math.max(20, ...els.filter(e => e.workspace === tab && (+e.x || 0) < BUILD_AREAS.widget.x + BUILD_AREAS.widget.w).map(e => (+e.y || 0) + (+e.h || 60) + 20));
+// a new item in the Widget Reservation Area: beside the last one put there while it fits across the area, else in a new row under
+// everything there. One under the other made his OakBarn Build Tab (5 vessels, 15 imported items) taller than the Tab, so Finish Build
+// made the whole build smaller to fit: vessels, valves and pipes 45% smaller, with their readouts (kept at their size) over them (2027-01-01)
+// the readouts over and among the vessels (a vessel's own readout and Heating Element readout, a second probe put on its vessel, a reading in
+// a grey place) never on each other: one that lies on another moves the least way across that is free, else down, else stays where it
+// is. With 5 vessels in the Vessel Area the Radiator's Heating Element and its Radiator Body reading lay on each other, and the Mash Tun's
+// Mash Return reading over the Radiator's (2027-01-01, his OakBarn Brewery). Returns how many moved.
+// only: the items that may move (Finish Build: the ones it brought); everything else on the Tab stays where it is
+function readoutsApart(tab, only = null) {
+  const A = BUILD_AREAS.vessel.x, isRd = e => !e.attachTo && (isGaugeEl(e) || e.vpKind === 'element' || e.type === 'temperature') && +e.w > 0 && +e.h > 0;
+  const box = e => { const sw = Array.isArray(e.gaugeSlot) ? Math.max(0, (+e.gaugeSlot[0] || 0) - (+e.w || 0)) / 2 : 0, sh = Array.isArray(e.gaugeSlot) ? Math.max(0, (+e.gaugeSlot[1] || 0) - (+e.h || 0)) / 2 : 0;
+    return [(+e.x || 0) - sw, (+e.y || 0) - sh, (+e.x || 0) + (+e.w || 0) + sw, (+e.y || 0) + (+e.h || 0) + sh]; };
+  const rd = draft.elements.filter(e => e.workspace === tab && isRd(e) && (+e.x || 0) + (+e.w || 0) > A && (+e.y || 0) < BUILD_AREAS.manifold.y);
+  const top = e => Array.isArray(e.gaugeSlot) && (+e.y || 0) < GAUGE_SLOT_H;      // the top row of grey places is already in order (gaugeTidy)
+  const still = e => only && !only.has(e), order = [...rd.filter(e => still(e) || top(e)), ...rd.filter(e => !still(e) && !top(e) && e.integratedIn), ...rd.filter(e => !still(e) && !top(e) && !e.integratedIn)];
+  const done = [], hit = b => done.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+  const W = +draft.workspaces.find(w => w.name === tab)?.width || 1920;
+  // where it may go: not on another vessel (or its Label), a burner or another Device there either; its own vessel is fine
+  const ves = draft.graphics.filter(g => g.workspace === tab && g.kind === 'vessel' && g.vesselType === 'vessel' && !g.attachTo);
+  const things = [...ves.map(g => [g, [+g.x || 0, (+g.y || 0) - VESSEL_LABEL_H, (+g.x || 0) + (+g.w || 0), (+g.y || 0) + (+g.h || 0)]]),
+    ...draft.elements.filter(q => q.workspace === tab && !rd.includes(q) && !q.attachTo && +q.w >= 40 && +q.h >= 40 && (+q.y || 0) < BUILD_AREAS.manifold.y).map(q => [q, box(q)])];
+  const ownOf = e => ves.find(g => g.id === e.integratedIn) || ves.find(g => { const c = (+e.x || 0) + (+e.w || 0) / 2; return c >= (+g.x || 0) && c <= (+g.x || 0) + (+g.w || 0); });
+  let n = 0;
+  for (const e of order) { const b = box(e), own = ownOf(e), onThing = c => things.some(([g, q]) => g !== own && c[0] < q[2] - 1 && c[2] > q[0] + 1 && c[1] < q[3] - 1 && c[3] > q[1] + 1);
+    if (!still(e) && !top(e) && hit(b)) { let best = null;
+      for (let d = 4; d <= 240 && !best; d += 4) for (const dx of [-d, d]) if (!best && b[0] + dx >= A && b[2] + dx <= W - 20 && !hit([b[0] + dx, b[1], b[2] + dx, b[3]]) && !onThing([b[0] + dx, b[1], b[2] + dx, b[3]])) best = [dx, 0];
+      for (let dy = 4; dy <= 160 && !best; dy += 4) if (b[3] + dy <= BUILD_AREAS.manifold.y + 20 && !hit([b[0], b[1] + dy, b[2], b[3] + dy]) && !onThing([b[0], b[1] + dy, b[2], b[3] + dy])) best = [0, dy];
+      if (best) { e.x = Math.round((+e.x || 0) + best[0]); e.y = Math.round((+e.y || 0) + best[1]); n++; } }
+    done.push(box(e)); }
+  return n;
+}
+function widgetAreaPut(e, els, tab) {
+  const A = BUILD_AREAS.widget, there = els.filter(q => q !== e && q.workspace === tab && (+q.x || 0) < A.x + A.w && q.x !== undefined), w = +e.w || 150;
+  const rowY = there.length ? Math.max(...there.map(q => +q.y || 0)) : null, row = there.filter(q => (+q.y || 0) === rowY);
+  const right = row.length ? Math.max(...row.map(q => (+q.x || 0) + (+q.w || 150))) : null;
+  if (row.length && right + 20 + w <= A.x + A.w) Object.assign(e, { x: right + 20, y: rowY });
+  else Object.assign(e, { x: A.x, y: widgetAreaY(els.filter(q => q !== e), tab) });
+  return e;
+}
 // Save and Build all checks each Device's Port before it builds (OakBarn Brewery, 2026-12-14: "Build and save asked me about a Pin PWM
 // being wrong but fix was not available right on the screen but it built nothing"; "the PWM Pin should be allowed to be fixed or
 // ignored"): a Port with a problem gets ONE pop-up, with the fix right on it, and the brewer picks (Rule 10.14): pick another Port from
@@ -10429,10 +10470,11 @@ function buildLeftovers(obj, ip, { tab, y, fermY, coldSpots = null, gridStart = 
           && (+q.y || 0) >= (+g.y || 0) && (+q.y || 0) < (+g.y || 0) + (+g.h || 200)).map(q => (+q.y || 0) + (+q.h || 60) + 8));
         // as big as the vessel's own Temperature readout, so it fits on the vessel
         const own = e.type === 'temperature' && draft.elements.find(q => q.type === 'temperature' && q.integratedIn === g.id && +q.w > 0); if (own) Object.assign(e, { w: +own.w, h: +own.h || e.h });
-        e.x = Math.round((+g.x || 0) + Math.max(0, ((+g.w || 200) - (+e.w || 150)) / 2)); e.y = Math.round(Math.max((+g.y || 0) + 10, Math.min(y1, (+g.y || 0) + (+g.h || 200) - (+e.h || 60) - 4))); }      // inside the vessel
+        e.x = Math.round((+g.x || 0) + ((+g.w || 200) - (+e.w || 150)) / 2);      // centred on it, also when wider than a small vessel
+        e.y = Math.round(Math.max((+g.y || 0) + 10, Math.min(y1, (+g.y || 0) + (+g.h || 200) - (+e.h || 60) - 4))); }      // inside the vessel
       else if (k.tee) probeIntoTee(e, k.tee);
       else if (k.manifold) spot(ws, e, manifoldFreeY());
-      else Object.assign(e, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, hws) }); }
+      else widgetAreaPut(e, draft.elements, hws); }
     else if (x.tab === 'ferm' && coldSpots?.get(x.key)) { const [cx, cy] = coldSpots.get(x.key); e.x = Math.round(cx - (+e.w || 150) / 2); e.y = Math.round(cy - (+e.h || 100) / 2); }      // where it was put on the Fermentors' Easy Placement (2026-12-26)
     else spot(ws, e, y0(x.tab));
     const n = nameSuggestion(e); e.name = n && !nameTaken(n, e) ? n : uniqueName(n || old, q => nameTaken(q, e));
@@ -10803,7 +10845,8 @@ async function buildBrewery(a, how) {
     else if (t[0] !== 'f' && gas && !u.burner) { const bw = BURNER_START;
       Object.assign(w, { imageOff: BURNER_OFF, imageOn: BURNER_ON, w: bw, h: bw, x: u.x + Math.round(((u.w || bw) - bw) / 2), y: u.y - 20, hideValue: true }); u.burner = w; u.y += bw - 10; }
     // any other Hot Side one is a Widget: in the Widget Reservation Area, one under the other (his Build layout picture)
-    else if (t[0] !== 'f') Object.assign(w, { x: BUILD_AREAS.widget.x, y: widgetAreaY(draft.elements, w.workspace) }); else u.n++;
+    // (on the Build Tab, where it waits with the rest: the one before it is there now, not on its Tab, so they were put on each other)
+    else if (t[0] !== 'f') widgetAreaPut(w, draft.elements, (buildWs() || toBuild())?.name || w.workspace); else u.n++;
     w.name = widgetSuggestion(w); autoNamed.add(w); hotOnly(w, t); stackNew(w); draft.elements.push(w);
   };
   for (const tg of buildTargets(a)) { const heat = a[tg === 'vessel' ? 'vesselHeat' : tg + 'Heat'];
@@ -10834,6 +10877,7 @@ async function buildBrewery(a, how) {
   { const mine = [...draft.graphics.filter(x => !was0.has(x.id)), ...draft.elements.filter(e => !wasEl0.has(e))];
     reseatJoins(mine); for (const p of mine) if (p.kind === 'pipe') syncPipeEnds(p); holdJoins = false;
     const old = new Set(draft.graphics.filter(x => was0.has(x.id))); for (const w of new Set(mine.map(x => x.workspace))) premadeUncross(w, old, true); }
+  { const vt = vMade[0]?.workspace; if (vt) readoutsApart(vt); }      // no readout on another
   for (const [al, g] of onVessel) Object.assign(al, litAlarmSpot(g, al.workspace, +al.w || 150));      // under its vessel's readouts, now they are in place
   // a fitting built on its vessel (a Sight Glass) has no Start IP of its own: it sits on the vessel's port, as one dropped there does (joinFitting).
   // Left in, it was a lone red dot away from the vessel (OakBarn Brewery, 2026-12-28: "and what is this": Start (vessel side) (TC 1.5))
@@ -16844,6 +16888,7 @@ function moveBuildTo(tab, own = false) {
     else if (!list.some(x => buildToOf(host(x) || x) === to.name)) centerOn(list, to); else kept.add(to);
     for (const x of list) { x.workspace = to.name; delete x.buildTo; }
     if (vMaster(to)) for (const v of list.filter(isVW)) vResize(v, ...vBox(v, vScaleFor(to.name)));       // a Tab with a Master Vessel Sizer: a new Vessel takes its scale (Rule 5.32)
+    readoutsApart(to.name, new Set(list));      // the vessels' readouts, grown back to their size there, never on each other
   }
   for (const v of items.filter(x => x.buildFrom)) rebundle(v);
   // a new Device or Widget still named by the suggestion gets the Tab ID of its Tab at the end (MB_25_PWM@Valve_L_Fly~Sparge_SP, wgt_DT_DateTime_1_BR)
@@ -23947,6 +23992,8 @@ function boardSave(d, w) {
 }
 // The USB Port box (OakBarn Brewery, 2026-11-15): on Windows the number alone (COM3 is 3); a free port found on the Brain is suggested
 const comNum = (p, win) => win && /^COM\d+$/i.test(String(p ?? '')) ? String(p).slice(3) : String(p ?? '');
+// a USB Port that can't be one: a bare number above 256 (COM ports stop at COM256) is a network port number, such as the 4100 a WiFi board uses
+const usbPortBad = v => { const t = String(v ?? '').trim().replace(/^com/i, ''); return /^\d+$/.test(t) && Number(t) > 256 ? `${String(v).trim()} is a network port number, not a USB Port. Pick the board's USB Port, or None for now.` : ''; };
 const comPath = (v, win) => { const t = String(v ?? '').trim(); return win && /^\d+$/.test(t) ? 'COM' + Number(t) : win && /^com\d+$/i.test(t) ? t.toUpperCase() : t; };
 // the USB Port dropdown (Panel Updates entry 29 Part 2, OakBarn Brewery, 2026-11-18: the box showed "/dev/ttyACM0" on Windows): the
 // ports found on this Brain now (on Windows the number alone, COM3 is 3; on a Pi /dev/ttyACM0), with what is plugged in when the port
@@ -23959,7 +24006,7 @@ function usbPortChoices(ports, cur, win, { none = false } = {}) {
   const list = (ports || []).map(p => { const v = comNum(p.path, win); return [v, `${win && v !== p.path ? `${v}  (${p.path})` : v}${p.manufacturer ? `  ${p.manufacturer}` : ''}`]; });
   const c = String(cur ?? '').trim();
   if (c && !list.some(([v]) => v.toUpperCase() === c.toUpperCase())) list.unshift([c, `⚠ ${c} (not found on this Brain)`]);
-  if (!list.length) list.push(['', none ? `(no board found) ${USB_NONE}` : '(no board found: plug it in, then 🔄 Look again)']);
+  if (!list.length) list.push(['', none ? `(no board found) ${USB_NONE}` : 'No board found. Plug it in, then pick 🔄 Look again']);
   else if (none) list.push(['', USB_NONE]);
   return [...list, [USB_LOOK, '🔄 Look again']];
 }
@@ -24106,6 +24153,9 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
   // Network address is filled in
   const pretend = w.connection === 'simulator';
   if (pretend) w.connection = w.realConnection || 'serial';
+  // a WiFi or Ethernet board's saved port is its network port number (4100), never a USB Port: switched to USB here it starts with no
+  // USB Port picked, not "COM4100" (OakBarn Brewery, 2027-01-01, his ESP-32#1 picture)
+  if (w.connection !== 'serial') w.port = '';
   if (!BOARDS.some(([b]) => b === w.board)) w.board = '';      // a board the BruControl Import could not tell: pick it
   boardStart(w);
   let ports = [], win = false, portList = false;
@@ -24211,6 +24261,7 @@ async function addInterfaceDialog(start = {}, { title, edit = false, keep = fals
         const d = { ...(old || {}), name, id, connection: w.connection, board: w.board };
         delete d.port; delete d.host; delete d.baud; delete d.realConnection;
         if (w.port === USB_LOOK) w.port = '';
+        if (w.connection === 'serial' && usbPortBad(w.port)) throw new Error(usbPortBad(w.port));
         if (w.connection === 'serial') d.port = comPath(w.port, win);
         if (NET_LINKS.includes(w.connection)) d.host = String(w.host ?? '').trim();
         if (pretend && !d.port && !d.host) { d.realConnection = d.connection; d.connection = 'simulator'; }      // still pretend: no board yet
@@ -24368,7 +24419,7 @@ async function loadFirmwareDialog() {
   let els = {};
   const lbl = (text, tip, box) => h('div', { class: 'fwRow' }, h('span', { 'data-help': tip }, text), box);
   const draw = body => {
-    const ports = usbPortChoices(st.ports, comNum(w.port, win), win).filter(([v]) => v !== '');
+    const ports = usbPortChoices(st.ports, comNum(w.port, win), win).filter(([v], _, all) => v !== '' || all.length === 2);
     els.board = h('select', {}, ...FW_BOARDS.map(([v, t]) => h('option', { value: v, ...(v === w.board ? { selected: true } : {}) }, t)));
     els.port = h('select', {}, ...ports.map(([v, t]) => h('option', { value: v, ...(v === comNum(w.port, win) ? { selected: true } : {}) }, t)));
     els.ssid = h('input', { type: 'text', value: w.ssid, autocomplete: 'off', spellcheck: 'false' });
@@ -24406,7 +24457,7 @@ async function loadFirmwareDialog() {
     read();
     if (!verOf(w.board)) { toast(`The Skynet firmware for the ${BOARD_INFO[w.board]?.name ?? w.board} is missing from this Brain`, true); continue; }
     if (w.board.startsWith('esp') && !st.loader) { toast('The ESP32 loader is missing from this Brain. Run the Skynet Setup again with the internet on.', true); continue; }
-    if (!w.port || w.port === USB_LOOK) { toast('Pick the USB Port the board is plugged into', true); continue; }
+    if (!w.port || w.port === USB_LOOK) { toast(st.ports?.length ? 'Pick the USB Port the board is plugged into' : 'No board found on this Brain\'s USB. Plug it in (with a cable that carries data), then pick 🔄 Look again', true); continue; }
     if (!(await fwRedPop([`${BOARD_INFO[w.board]?.name ?? w.board} on ${w.port}`], false))) return;      // the red pop-up first, each time (2026-12-28)
     const shield = FW_ETH_SHIELD.includes(w.board);
     try {
@@ -24611,7 +24662,7 @@ async function switchBoardsDialog() {
       let sel;
       const r = await layerDialog(`🔁 Board ${n} of ${todo.length}: ${row.name}`, body => {
         const draw = () => {
-          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v], _, all) => v !== '' || all.length === 2).map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch'); body.replaceChildren(); draw(); };
           const untested = fwUntestedWords(dev.board);
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
@@ -24717,7 +24768,7 @@ async function goBackDialog() {
       let sel;
       const r = await layerDialog(`↩ Board ${n} of ${todo.length}: ${row.name}`, body => {
         const draw = () => {
-          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v]) => v !== '').map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
+          sel = h('select', {}, ...usbPortChoices(st.ports, comNum(port, win), win).filter(([v], _, all) => v !== '' || all.length === 2).map(([v, t]) => h('option', { value: v, ...(v === comNum(port, win) ? { selected: true } : {}) }, t)));
           sel.onchange = async () => { if (sel.value !== USB_LOOK) { port = comPath(sel.value, win); return; } st = await api('GET', '/ui/fwswitch/back'); body.replaceChildren(); draw(); };
           body.append(h('div', { class: 'fwForm' }, h('p', {}, `Plug ${row.name} (${row.boardName}) into this Brain's USB with a cable that carries data.`),
             h('div', { class: 'fwRow' }, h('span', { 'data-help': FW_TIP.port }, 'USB Port'), sel)));
