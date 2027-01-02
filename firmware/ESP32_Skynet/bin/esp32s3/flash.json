@@ -20,5 +20,5 @@
    "address": 65536
   }
  ],
- "firmware": "esp32-1.5"
+ "firmware": "esp32-1.6"
 }
